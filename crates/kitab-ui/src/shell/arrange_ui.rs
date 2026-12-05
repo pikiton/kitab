@@ -605,7 +605,7 @@ impl Workspace {
                     .justify_center()
                     .text_size(px(12.5))
                     .text_color(st.c(|c| c.faint))
-                    .child("No pages left. Undo puts them back."),
+                    .child(crate::i18n::tr("No pages left. Undo puts them back.")),
             );
         }
 
@@ -639,22 +639,26 @@ impl Workspace {
             .gap(px(4.0))
             .child(
                 tool("arrange-left", "Turn left", "rotate-left", some)
-                    .tip("Turn the picked pages a quarter to the left")
+                    .tip(crate::i18n::tr(
+                        "Turn the picked pages a quarter to the left",
+                    ))
                     .on_click(cx.listener(|ws, _, _, cx| ws.arrange_turn(None, 270, cx))),
             )
             .child(
                 tool("arrange-right", "Turn right", "rotate", some)
-                    .tip("Turn the picked pages a quarter to the right")
+                    .tip(crate::i18n::tr(
+                        "Turn the picked pages a quarter to the right",
+                    ))
                     .on_click(cx.listener(|ws, _, _, cx| ws.arrange_turn(None, 90, cx))),
             )
             .child(
                 tool("arrange-delete", "Delete", "trash", some)
-                    .tip("Leave the picked pages out  Del")
+                    .tip(crate::i18n::tr("Leave the picked pages out  Del"))
                     .on_click(cx.listener(|ws, _, _, cx| ws.arrange_delete(None, cx))),
             )
             .child(
                 tool("arrange-undo", "Undo", "undo", can_undo)
-                    .tip("Undo  Ctrl+Z")
+                    .tip(crate::i18n::tr("Undo  Ctrl+Z"))
                     .on_click(cx.listener(|ws, _, _, cx| ws.arrange_undo(cx))),
             )
             .child(
@@ -702,7 +706,7 @@ impl Workspace {
                     .text_size(px(15.0))
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(st.c(|c| c.text))
-                    .child("Arrange pages"),
+                    .child(crate::i18n::tr("Arrange pages")),
             )
             .child(
                 div()

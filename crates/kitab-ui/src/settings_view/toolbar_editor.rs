@@ -88,7 +88,7 @@ pub(super) fn editor(ws: &WeakEntity<Workspace>, st: &Style, sel: Option<Tool>) 
             .child(
                 div()
                     .text_color(st.c(|c| c.ring))
-                    .child("·  drag to reorder"),
+                    .child(crate::i18n::tr("·  drag to reorder")),
             )
     };
     let mut col = div().flex().flex_col().gap(px(10.0));
@@ -204,7 +204,7 @@ fn tip(ws: &WeakEntity<Workspace>, st: &Style) -> AnyElement {
                 .shadow(st.elev())
                 .cursor_pointer()
                 .text_color(st.c(|c| c.text))
-                .child("Got it")
+                .child(crate::i18n::tr("Got it"))
                 .on_click(on_ws(ws, |ws, _, cx| {
                     ws.change_style(&|s: &mut Style| s.toolbar_tip_seen = true, cx)
                 })),
@@ -421,7 +421,7 @@ fn title_strip(ws: &WeakEntity<Workspace>, st: &Style, sel: Option<Tool>) -> Any
             .bg(st.c(|c| c.hover))
             .text_size(px(12.5))
             .text_color(st.c(|c| c.faint))
-            .child("Your book"),
+            .child(crate::i18n::tr("Your book")),
     )
     .child(div().flex_1())
     .child(buttons)
@@ -637,12 +637,24 @@ fn action_line(ws: &WeakEntity<Workspace>, st: &Style, tool: Tool) -> AnyElement
                 }),
         )
         .child(
-            button("tb-earlier", "‹ Earlier".into(), i > 0, text).when(i > 0, |d| {
+            button(
+                "tb-earlier",
+                crate::i18n::tr("‹ Earlier").into(),
+                i > 0,
+                text,
+            )
+            .when(i > 0, |d| {
                 d.on_click(edit(ws, Some(tool), move |t| t.shift(tool, -1)))
             }),
         )
         .child(
-            button("tb-later", "Later ›".into(), i + 1 < n, text).when(i + 1 < n, |d| {
+            button(
+                "tb-later",
+                crate::i18n::tr("Later ›").into(),
+                i + 1 < n,
+                text,
+            )
+            .when(i + 1 < n, |d| {
                 d.on_click(edit(ws, Some(tool), move |t| t.shift(tool, 1)))
             }),
         )
@@ -654,13 +666,20 @@ fn action_line(ws: &WeakEntity<Workspace>, st: &Style, tool: Tool) -> AnyElement
             )),
         )
         .child(if tool == Tool::More {
-            button("tb-remove", "More always stays".into(), false, text)
+            button(
+                "tb-remove",
+                crate::i18n::tr("More always stays").into(),
+                false,
+                text,
+            )
         } else {
-            button("tb-remove", "Take away".into(), true, st.c(|c| c.bad)).on_click(edit(
-                ws,
-                None,
-                move |t| t.remove(tool),
-            ))
+            button(
+                "tb-remove",
+                crate::i18n::tr("Take away").into(),
+                true,
+                st.c(|c| c.bad),
+            )
+            .on_click(edit(ws, None, move |t| t.remove(tool)))
         })
         .child(
             crate::kbd::stop_solid(div().id("tb-done"), st)
@@ -671,7 +690,7 @@ fn action_line(ws: &WeakEntity<Workspace>, st: &Style, tool: Tool) -> AnyElement
                 .rounded(px(7.0))
                 .cursor_pointer()
                 .hover(|d| d.bg(st.c(|c| c.hover)))
-                .tip("Done")
+                .tip(crate::i18n::tr("Done"))
                 .child(
                     svg()
                         .path(icon("close"))

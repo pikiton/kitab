@@ -436,7 +436,9 @@ impl Workspace {
                     .text_size(px(11.5))
                     .text_color(st.c(|c| c.faint))
                     .font_weight(FontWeight::NORMAL)
-                    .child("↑ ↓ to choose · Enter to run · Esc to close"),
+                    .child(crate::i18n::tr(
+                        "↑ ↓ to choose · Enter to run · Esc to close",
+                    )),
             );
         // It opens from a key, often many times a day: a quick fade and a
         // 4 px drop, short enough never to be in the way.

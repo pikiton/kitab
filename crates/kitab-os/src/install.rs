@@ -29,7 +29,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 /// Where a release's files are downloaded from.
-const DOWNLOADS: &str = "https://github.com/t21dev/kitab/releases/download";
+const DOWNLOADS: &str = "https://github.com/pikiton/kitab/releases/download";
 /// Larger than any Kitab installer will be; curl stops past it.
 const MAX_DOWNLOAD: &str = "524288000";
 

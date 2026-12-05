@@ -1227,19 +1227,19 @@ impl Workspace {
                     .gap(px(8.0))
                     .child(
                         dialog_button(st, "update-later", "Skip this version", false)
-                            .tip("Hide the Update button until a newer version")
+                            .tip(crate::i18n::tr("Hide the Update button until a newer version"))
                             .on_click(cx.listener(|ws, _, window, cx| ws.skip_update(window, cx))),
                     )
                     .child(match &self.system.update {
                         UpdateState::Ready(_) => dialog_button(st, "update-restart", "Restart now", true)
-                            .tip("Quit, install the update and open Kitab again")
+                            .tip(crate::i18n::tr("Quit, install the update and open Kitab again"))
                             .on_click(cx.listener(|ws, _, window, cx| ws.restart_to_update(window, cx))),
                         UpdateState::Downloading(_) => {
                             dialog_button(st, "update-downloading", "Downloading…", true)
-                                .tip("Downloading and checking the update")
+                                .tip(crate::i18n::tr("Downloading and checking the update"))
                         }
                         _ if can_install => dialog_button(st, "update-install", "Install", true)
-                            .tip("Download the update and check it; it goes in when Kitab restarts")
+                            .tip(crate::i18n::tr("Download the update and check it; it goes in when Kitab restarts"))
                             .on_click(cx.listener(|ws, _, _, cx| ws.install_update(cx))),
                         _ if kitab_os::update::package_command().is_some() => {
                             dialog_button(st, "update-scoop", "Copy update command", true)
@@ -1253,7 +1253,7 @@ impl Workspace {
                                 }))
                         }
                         _ => dialog_button(st, "update-download", "Download", true)
-                            .tip("Open the release page in your browser")
+                            .tip(crate::i18n::tr("Open the release page in your browser"))
                             .on_click(cx.listener(|ws, _, window, cx| ws.download_update(window, cx))),
                     }),
             );

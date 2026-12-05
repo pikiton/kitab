@@ -979,6 +979,8 @@ impl Workspace {
                     self.tools.preview = false;
                     self.tools.split = None;
                     self.tools.preview_tabs.clear();
+                    self.tools.preview_history.clear();
+                    self.tools.preview_history_pos = 0;
                 } else {
                     self.tools.split = self.active_reader().cloned();
                 }
@@ -1517,7 +1519,7 @@ impl Workspace {
             .child(
                 icon_button("home", "home", home_on, st)
                     .flex_none()
-                    .tip("Home  Ctrl+Shift+H")
+                    .tip(crate::i18n::tr("Home  Ctrl+Shift+H"))
                     .on_click(cx.listener(|ws, _, window, cx| ws.show_home(window, cx))),
             )
             // The divider only separates Home from tabs that are there.
@@ -2070,7 +2072,7 @@ impl Workspace {
                 b.child(
                     icon_button("all-tabs", "chevron-down", false, st)
                         .flex_none()
-                        .tip("All tabs")
+                        .tip(crate::i18n::tr("All tabs"))
                         .on_click(cx.listener(|ws, e: &gpui::ClickEvent, window, cx| {
                             ws.all_tabs_menu(e.position(), window, cx)
                         })),
@@ -2209,7 +2211,7 @@ impl Workspace {
                         .text_size(st.px(|m| m.ui_text))
                         .text_color(st.c(|c| c.faint))
                         .child(if query.is_empty() {
-                            "This document has no contents list."
+                            crate::i18n::tr("This document has no contents list.")
                         } else {
                             "No headings match."
                         }),
@@ -2448,7 +2450,7 @@ impl Workspace {
                     .pb(px(6.0))
                     .text_size(px(11.5))
                     .text_color(st.c(|c| c.faint))
-                    .child("Export")
+                    .child(crate::i18n::tr("Export"))
                     .child(export("marks-md", "Markdown", false))
                     .child(export("marks-csv", "CSV", true)),
             );
@@ -2460,7 +2462,9 @@ impl Workspace {
                     .py(px(6.0))
                     .text_size(st.px(|m| m.ui_text))
                     .text_color(st.c(|c| c.faint))
-                    .child("No marks yet. Select text and press H, or draw with Ctrl+Shift+D."),
+                    .child(crate::i18n::tr(
+                        "No marks yet. Select text and press H, or draw with Ctrl+Shift+D.",
+                    )),
             );
         }
         for (ix, row) in rows.into_iter().enumerate() {
@@ -2511,7 +2515,7 @@ impl Workspace {
                         .opacity(0.0)
                         .group_hover("mark-row", |s| s.opacity(1.0))
                         .hover(|d| d.bg(st.c(|c| c.raised)))
-                        .tip("Edit its text")
+                        .tip(crate::i18n::tr("Edit its text"))
                         .child(
                             svg()
                                 .path(icon("edit"))
@@ -2531,7 +2535,7 @@ impl Workspace {
                             .text_size(px(11.5))
                             .text_color(st.c(|c| c.accent))
                             .hover(|d| d.underline())
-                            .child("Keep its own text")
+                            .child(crate::i18n::tr("Keep its own text"))
                             .on_click(move |_, _, cx| {
                                 cx.stop_propagation();
                                 r.update(cx, |r, cx| r.revert_file_annot_text(page, index, cx));
@@ -2579,7 +2583,7 @@ impl Workspace {
                             .opacity(0.0)
                             .group_hover("mark-row", |s| s.opacity(1.0))
                             .hover(|d| d.bg(st.c(|c| c.raised)))
-                            .tip("Delete  Ctrl+Z brings it back")
+                            .tip(crate::i18n::tr("Delete  Ctrl+Z brings it back"))
                             .child(
                                 svg()
                                     .path(icon("close"))
@@ -2731,7 +2735,7 @@ impl Workspace {
                     .py(px(6.0))
                     .text_size(st.px(|m| m.ui_text))
                     .text_color(st.c(|c| c.faint))
-                    .child("No bookmarks match."),
+                    .child(crate::i18n::tr("No bookmarks match.")),
             );
         }
         if all.is_empty() {
@@ -2914,12 +2918,12 @@ impl Workspace {
                         .pr(px(8.0))
                         .child(
                             icon_button("side-sidebar", "sidebar", true, st)
-                                .tip("Sidebar  Ctrl+B")
+                                .tip(crate::i18n::tr("Sidebar  Ctrl+B"))
                                 .on_click(cx.listener(|ws, _, _, cx| ws.toggle_sidebar(cx))),
                         )
                         .child(
                             icon_button("side-home", "home", self.active.is_none(), st)
-                                .tip("Home  Ctrl+Shift+H")
+                                .tip(crate::i18n::tr("Home  Ctrl+Shift+H"))
                                 .on_click(
                                     cx.listener(|ws, _, window, cx| ws.show_home(window, cx)),
                                 ),
@@ -2927,7 +2931,7 @@ impl Workspace {
                         .child(drag_area(div().id("side-drag").flex_1().h_full()))
                         .child(
                             icon_button("side-open", "plus", false, st)
-                                .tip("Open a file  Ctrl+O")
+                                .tip(crate::i18n::tr("Open a file  Ctrl+O"))
                                 .on_click(
                                     cx.listener(|ws, _, window, cx| ws.open_dialog(window, cx)),
                                 ),
@@ -2988,7 +2992,7 @@ impl Workspace {
                     .when(!has_tabs, |h| {
                         h.child(
                             icon_button("side-hide", "sidebar", false, st)
-                                .tip("Hide sidebar  Ctrl+B")
+                                .tip(crate::i18n::tr("Hide sidebar  Ctrl+B"))
                                 .on_click(cx.listener(|ws, _, _, cx| ws.toggle_sidebar(cx))),
                         )
                     });
@@ -3101,7 +3105,7 @@ impl Workspace {
                             .group_hover("vtab", |d| d.visible())
                             .children(vdirty.then(|| unsaved_dot("vtab", st)))
                             .hover(|d| d.bg(st.c(|c| c.raised)))
-                            .tip("Close tab  Ctrl+W")
+                            .tip(crate::i18n::tr("Close tab  Ctrl+W"))
                             .on_click(cx.listener(move |ws, _, window, cx| {
                                 cx.stop_propagation();
                                 ws.close_tab(ix, window, cx)
@@ -3125,7 +3129,7 @@ impl Workspace {
                     .py(px(4.0))
                     .text_size(st.px(|m| m.ui_text))
                     .text_color(st.c(|c| c.faint))
-                    .child("No documents open"),
+                    .child(crate::i18n::tr("No documents open")),
             );
         }
         div()
@@ -3163,12 +3167,12 @@ impl Workspace {
             .hover(|d| d.opacity(1.0))
             .child(
                 icon_button("focus-sidebar", "sidebar", self.focus_sidebar, st)
-                    .tip("Contents and bookmarks  Ctrl+B")
+                    .tip(crate::i18n::tr("Contents and bookmarks  Ctrl+B"))
                     .on_click(cx.listener(|ws, _, _, cx| ws.toggle_sidebar(cx))),
             )
             .child(
                 icon_button("focus-exit", "focus", false, st)
-                    .tip("Exit focus mode  F11")
+                    .tip(crate::i18n::tr("Exit focus mode  F11"))
                     .on_click(cx.listener(|ws, _, _, cx| ws.toggle_minimal(cx))),
             )
             .into_any_element()
@@ -3199,12 +3203,12 @@ impl Workspace {
                         .shadow(st.elev())
                         .child(
                             icon_button("strip-sidebar", "sidebar", false, st)
-                                .tip("Sidebar  Ctrl+B")
+                                .tip(crate::i18n::tr("Sidebar  Ctrl+B"))
                                 .on_click(cx.listener(|ws, _, _, cx| ws.toggle_sidebar(cx))),
                         )
                         .child(
                             icon_button("strip-home", "home", self.active.is_none(), st)
-                                .tip("Home  Ctrl+Shift+H")
+                                .tip(crate::i18n::tr("Home  Ctrl+Shift+H"))
                                 .on_click(
                                     cx.listener(|ws, _, window, cx| ws.show_home(window, cx)),
                                 ),
@@ -3233,7 +3237,7 @@ impl Workspace {
                                     .text_size(px(12.0))
                                     .text_color(st.c(|c| c.muted))
                                     .hover(|d| d.bg(st.hover_bg()).text_color(st.c(|c| c.text)))
-                                    .tip("Show everything again  F11")
+                                    .tip(crate::i18n::tr("Show everything again  F11"))
                                     .on_click(cx.listener(|ws, _, _, cx| ws.toggle_minimal(cx)))
                                     .child(
                                         svg()
@@ -3241,7 +3245,7 @@ impl Workspace {
                                             .size(px(14.0))
                                             .text_color(st.c(|c| c.muted)),
                                     )
-                                    .child("Exit focus mode"),
+                                    .child(crate::i18n::tr("Exit focus mode")),
                             )
                         })
                         .rounded_bl(px(10.0))
@@ -3313,7 +3317,9 @@ impl Workspace {
                     div()
                         .text_size(st.px(|m| m.ui_text))
                         .text_color(st.c(|c| c.muted))
-                        .child("Drop a PDF here, or press Ctrl+O. Kitab remembers where you stop."),
+                        .child(crate::i18n::tr(
+                            "Drop a PDF here, or press Ctrl+O. Kitab remembers where you stop.",
+                        )),
                 )
                 .child(div().mt(px(14.0)).child(self.welcome_card(st, cx)))
                 .child(
@@ -3367,7 +3373,7 @@ impl Workspace {
                                     div()
                                         .text_size(px(12.5))
                                         .text_color(st.c(|c| c.muted))
-                                        .child("Looking in your folders…"),
+                                        .child(crate::i18n::tr("Looking in your folders…")),
                                 )
                             }),
                     )
@@ -3500,20 +3506,20 @@ impl Workspace {
                             .text_size(px(14.0))
                             .font_weight(FontWeight::SEMIBOLD)
                             .text_color(st.c(|c| c.text))
-                            .child("Welcome to Kitab"),
+                            .child(crate::i18n::tr("Welcome to Kitab")),
                     )
                     .child(
                         div()
                             .text_size(px(12.5))
                             .text_color(st.c(|c| c.muted))
-                            .child("A four-page guide to try Kitab on: finding your way, marking up, themes and focus mode."),
+                            .child(crate::i18n::tr("A four-page guide to try Kitab on: finding your way, marking up, themes and focus mode.")),
                     )
                     .child(
                         div()
                             .pt(px(2.0))
                             .text_size(px(12.0))
                             .text_color(st.c(|c| c.accent))
-                            .child("Open the guide"),
+                            .child(crate::i18n::tr("Open the guide")),
                     ),
             )
             .into_any_element()
@@ -3761,7 +3767,7 @@ impl Workspace {
                         div()
                             .text_size(px(11.5))
                             .text_color(st.c(|c| c.faint))
-                            .child("File not found")
+                            .child(crate::i18n::tr("File not found"))
                             .into_any_element()
                     } else {
                         div()
@@ -4052,7 +4058,7 @@ impl Workspace {
                 div()
                     .text_size(px(18.0))
                     .font_weight(FontWeight::SEMIBOLD)
-                    .child("Kitab ran into a problem"),
+                    .child(crate::i18n::tr("Kitab ran into a problem")),
             )
             .child(
                 div()
@@ -4060,7 +4066,7 @@ impl Workspace {
                     .text_center()
                     .text_size(st.px(|m| m.ui_text))
                     .text_color(st.c(|c| c.muted))
-                    .child("It has to start again. Changes you hadn't saved are kept, and Kitab offers them back when it opens."),
+                    .child(crate::i18n::tr("It has to start again. Changes you hadn't saved are kept, and Kitab offers them back when it opens.")),
             )
             .child(
                 div()
@@ -4073,7 +4079,7 @@ impl Workspace {
                     .bg(st.c(|c| c.accent))
                     .text_color(st.c(|c| c.bg))
                     .cursor_pointer()
-                    .child("Restart Kitab")
+                    .child(crate::i18n::tr("Restart Kitab"))
                     .on_click(|_, _, cx| {
                         if let Err(e) = kitab_os::relaunch() {
                             log::warn!("could not start Kitab again: {e}");
@@ -5546,12 +5552,12 @@ impl Workspace {
                     groups.push(vec![
                         Tool::new(
                             "rotate-left",
-                            "Rotate counter-clockwise (Ctrl+Shift+-)",
+                            crate::i18n::tr("Rotate counter-clockwise (Ctrl+Shift+-)"),
                             go(|r, cx| r.rotate(false, cx)),
                         ),
                         Tool::new(
                             "rotate",
-                            "Rotate clockwise (Ctrl+Shift+=)",
+                            crate::i18n::tr("Rotate clockwise (Ctrl+Shift+=)"),
                             go(|r, cx| r.rotate(true, cx)),
                         ),
                     ]);
@@ -5708,7 +5714,7 @@ impl Workspace {
             );
             if reader.read(cx).can_read_aloud() {
                 items.push(
-                    MenuItem::new("Read the selection aloud", {
+                    MenuItem::new(crate::i18n::tr("Read the selection aloud"), {
                         let reader = reader.clone();
                         move |_, cx: &mut App| reader.update(cx, |r, cx| r.read_selection_aloud(cx))
                     })
@@ -5807,7 +5813,7 @@ impl Workspace {
             .icon("image")
             .disabled(!has_doc),
             MenuItem::Separator,
-            MenuItem::new("Save page as…", {
+            MenuItem::new(crate::i18n::tr("Save page as…"), {
                 let reader = reader.clone();
                 self.on_ws(cx, move |ws, window, cx| {
                     ws.open_save_page(reader.clone(), page, window, cx)
@@ -5851,14 +5857,20 @@ impl Workspace {
             move |window: &mut Window, cx: &mut App| reader.update(cx, |r, cx| f(r, window, cx))
         };
         let mut items = vec![
-            MenuItem::new("Undo", on(|r, w, cx| r.editor_undo(false, w, cx)))
-                .icon("undo")
-                .key("Ctrl+Z"),
-            MenuItem::new("Redo", on(|r, w, cx| r.editor_undo(true, w, cx)))
-                .icon("redo")
-                .key("Ctrl+Y"),
+            MenuItem::new(
+                crate::i18n::tr("Undo"),
+                on(|r, w, cx| r.editor_undo(false, w, cx)),
+            )
+            .icon("undo")
+            .key("Ctrl+Z"),
+            MenuItem::new(
+                crate::i18n::tr("Redo"),
+                on(|r, w, cx| r.editor_undo(true, w, cx)),
+            )
+            .icon("redo")
+            .key("Ctrl+Y"),
             MenuItem::Separator,
-            MenuItem::new("Cut", on(|r, w, cx| r.editor_cut(w, cx)))
+            MenuItem::new(crate::i18n::tr("Cut"), on(|r, w, cx| r.editor_cut(w, cx)))
                 .icon("cut")
                 .key("Ctrl+X")
                 .disabled(!selected),
@@ -5866,9 +5878,12 @@ impl Workspace {
                 .icon("copy")
                 .key("Ctrl+C")
                 .disabled(!selected),
-            MenuItem::new("Paste", on(|r, w, cx| r.editor_paste(w, cx)))
-                .icon("paste")
-                .key("Ctrl+V"),
+            MenuItem::new(
+                crate::i18n::tr("Paste"),
+                on(|r, w, cx| r.editor_paste(w, cx)),
+            )
+            .icon("paste")
+            .key("Ctrl+V"),
             MenuItem::new(
                 crate::i18n::tr("Select all"),
                 on(|r, w, cx| r.select_all(w, cx)),
@@ -5879,25 +5894,34 @@ impl Workspace {
         if can_fold {
             items.push(MenuItem::Separator);
             items.push(
-                MenuItem::new("Fold all", on(|r, _, cx| r.editor_fold_all(true, cx)))
-                    .icon("chevron-right"),
+                MenuItem::new(
+                    crate::i18n::tr("Fold all"),
+                    on(|r, _, cx| r.editor_fold_all(true, cx)),
+                )
+                .icon("chevron-right"),
             );
             items.push(
-                MenuItem::new("Unfold all", on(|r, _, cx| r.editor_fold_all(false, cx)))
-                    .icon("chevron-down"),
+                MenuItem::new(
+                    crate::i18n::tr("Unfold all"),
+                    on(|r, _, cx| r.editor_fold_all(false, cx)),
+                )
+                .icon("chevron-down"),
             );
         }
         items.push(MenuItem::Separator);
         items.push(
-            MenuItem::new("Save", on(|r, _, cx| r.save_markdown(cx)))
+            MenuItem::new(crate::i18n::tr("Save"), on(|r, _, cx| r.save_markdown(cx)))
                 .icon("save")
                 .key("Ctrl+S"),
         );
         if from_book {
             items.push(
-                MenuItem::new("Back to book", on(|r, w, cx| r.editor_back_to_book(w, cx)))
-                    .icon("book")
-                    .key("Ctrl+E"),
+                MenuItem::new(
+                    crate::i18n::tr("Back to book"),
+                    on(|r, w, cx| r.editor_back_to_book(w, cx)),
+                )
+                .icon("book")
+                .key("Ctrl+E"),
             );
         }
         items.push(MenuItem::Separator);
@@ -5977,8 +6001,8 @@ impl Workspace {
                 menu::tool_row(
                     "type-size",
                     vec![vec![
-                        Tool::new("minus", "Smaller text (Ctrl+-)", go(false)),
-                        Tool::new("plus", "Bigger text (Ctrl+=)", go(true)),
+                        Tool::new("minus", crate::i18n::tr("Smaller text (Ctrl+-)"), go(false)),
+                        Tool::new("plus", crate::i18n::tr("Bigger text (Ctrl+=)"), go(true)),
                     ]],
                     Some(0),
                     Some(format!("{percent} %").into()),
@@ -5988,7 +6012,7 @@ impl Workspace {
         };
         let reset = {
             let reader = reader.clone();
-            MenuItem::new("Default size", move |_, cx: &mut App| {
+            MenuItem::new(crate::i18n::tr("Default size"), move |_, cx: &mut App| {
                 reader.update(cx, |r, cx| r.set_zoom_mode(ZoomMode::FitWidth, cx))
             })
             // An icon like the menu's other rows, so its text lines up.
@@ -6043,7 +6067,7 @@ impl Workspace {
                         vec![
                             Tool::new(
                                 "skip-back",
-                                "Previous sentence",
+                                crate::i18n::tr("Previous sentence"),
                                 act(|r, cx| r.skip_sentence(-1, cx)),
                             )
                             .disabled(!reading),
@@ -6051,7 +6075,7 @@ impl Workspace {
                                 .on(state == Some(false)),
                             Tool::new(
                                 "skip-forward",
-                                "Next sentence",
+                                crate::i18n::tr("Next sentence"),
                                 act(|r, cx| r.skip_sentence(1, cx)),
                             )
                             .disabled(!reading),
@@ -6059,7 +6083,7 @@ impl Workspace {
                         vec![
                             Tool::new(
                                 "stop",
-                                "Stop reading  Esc",
+                                crate::i18n::tr("Stop reading  Esc"),
                                 act(|r, cx| r.stop_read_aloud(cx)),
                             )
                             .disabled(!reading),
@@ -6138,7 +6162,7 @@ impl Workspace {
         )
         .icon("speaker");
         let follow = MenuItem::new(
-            "Follow the voice",
+            crate::i18n::tr("Follow the voice"),
             self.on_ws(cx, |ws, _, cx| {
                 ws.change_style(
                     &|s: &mut Style| s.read_aloud.follow = !s.read_aloud.follow,
@@ -6148,7 +6172,7 @@ impl Workspace {
         )
         .checked(Style::get(cx).read_aloud.follow);
         let settings = MenuItem::new(
-            "More in Settings",
+            crate::i18n::tr("More in Settings"),
             self.on_ws(cx, |ws, window, cx| {
                 ws.open_settings_at(crate::settings_view::Section::Reading, window, cx)
             }),
@@ -6326,8 +6350,8 @@ impl Workspace {
             menu::tool_row(
                 "text-size",
                 vec![vec![
-                    Tool::new("minus", "Smaller text", go(false)),
-                    Tool::new("plus", "Bigger text", go(true)),
+                    Tool::new("minus", crate::i18n::tr("Smaller text"), go(false)),
+                    Tool::new("plus", crate::i18n::tr("Bigger text"), go(true)),
                 ]],
                 Some(0),
                 Some(format!("{:.0} px", st.text_size).into()),
@@ -6335,7 +6359,7 @@ impl Workspace {
             )
         }));
         let reset = MenuItem::new(
-            "Default size",
+            crate::i18n::tr("Default size"),
             self.on_ws(cx, |ws, _, cx| {
                 ws.change_style(
                     &|s: &mut Style| s.text_size = crate::settings::TEXT_SIZE,
@@ -6458,7 +6482,7 @@ impl Workspace {
         if !all {
             items.push(MenuItem::Separator);
             items.push(MenuItem::new(
-                "Show all fonts",
+                crate::i18n::tr("Show all fonts"),
                 self.on_ws(cx, move |ws, window, cx| {
                     ws.code_font_list(at, true, text, window, cx)
                 }),
@@ -6536,7 +6560,7 @@ impl Workspace {
         let current = Style::get(cx).read_aloud.voice.clone();
         let mut items = vec![
             MenuItem::new(
-                "System default",
+                crate::i18n::tr("System default"),
                 self.on_ws(cx, |ws, _, cx| {
                     ws.set_voice(String::new(), String::new(), cx)
                 }),
@@ -6614,7 +6638,7 @@ impl Workspace {
         let pinned_n = self.pinned_n;
         let pin_item = if ix < pinned_n {
             MenuItem::new(
-                "Unpin tab",
+                crate::i18n::tr("Unpin tab"),
                 self.on_ws(cx, move |ws, _, cx| ws.unpin_tab(ix, cx)),
             )
             .icon("pin")
@@ -6627,7 +6651,7 @@ impl Workspace {
             .disabled(true)
         } else {
             MenuItem::new(
-                "Pin tab",
+                crate::i18n::tr("Pin tab"),
                 self.on_ws(cx, move |ws, _, cx| ws.pin_tab(ix, cx)),
             )
             .icon("pin")
@@ -6636,20 +6660,20 @@ impl Workspace {
             pin_item,
             MenuItem::Separator,
             MenuItem::new(
-                "Close",
+                crate::i18n::tr("Close"),
                 self.on_ws(cx, move |ws, window, cx| ws.close_tab(ix, window, cx)),
             )
             .icon("close")
             .key("Ctrl+W"),
             MenuItem::new(
-                "Close other tabs",
+                crate::i18n::tr("Close other tabs"),
                 self.on_ws(cx, move |ws, window, cx| {
                     ws.close_where(window, cx, |i| i != ix && i >= pinned_n)
                 }),
             )
             .disabled((pinned_n..n).all(|i| i == ix)),
             MenuItem::new(
-                "Close tabs to the right",
+                crate::i18n::tr("Close tabs to the right"),
                 self.on_ws(cx, move |ws, window, cx| {
                     ws.close_where(window, cx, |i| i > ix && i >= pinned_n)
                 }),
@@ -6687,14 +6711,14 @@ impl Workspace {
         let open = path.clone();
         let items = vec![
             MenuItem::new(
-                "Open",
+                crate::i18n::tr("Open"),
                 self.on_ws(cx, move |ws, window, cx| {
                     ws.open_tab(open.clone(), window, cx)
                 }),
             )
             .icon("book")
             .disabled(!exists),
-            MenuItem::new("Open to the side", {
+            MenuItem::new(crate::i18n::tr("Open to the side"), {
                 let side = path.clone();
                 self.on_ws(cx, move |ws, window, cx| {
                     ws.open_to_side(side.clone(), window, cx)
@@ -6711,7 +6735,7 @@ impl Workspace {
             items.insert(
                 0,
                 MenuItem::new(
-                    "Locate…",
+                    crate::i18n::tr("Locate…"),
                     self.on_ws(cx, move |ws, window, cx| {
                         ws.locate(from.clone(), window, cx)
                     }),
@@ -6726,7 +6750,7 @@ impl Workspace {
         let gone = path.clone();
         items.push(
             MenuItem::new(
-                "Remove from Home",
+                crate::i18n::tr("Remove from Home"),
                 self.on_ws(cx, move |ws, window, cx| {
                     ws.forget(gone.clone(), window, cx)
                 }),
@@ -7262,14 +7286,14 @@ impl Workspace {
                     move |_, cx: &mut App| reader.update(cx, |r, cx| r.copy_diagram_image(&src, cx))
                 })
                 .icon("copy"),
-                MenuItem::new("Copy Mermaid source", {
+                MenuItem::new(crate::i18n::tr("Copy Mermaid source"), {
                     let src = src.clone();
                     move |_, cx: &mut App| {
                         cx.write_to_clipboard(ClipboardItem::new_string(src.clone()))
                     }
                 })
                 .icon("code"),
-                MenuItem::new("Save diagram as…", {
+                MenuItem::new(crate::i18n::tr("Save diagram as…"), {
                     let reader = reader.clone();
                     move |window: &mut Window, cx: &mut App| {
                         let _ = ws.update(cx, |ws, cx| {
@@ -7346,7 +7370,7 @@ fn file_item_reveal(path: &Path) -> MenuItem {
         if cfg!(target_os = "macos") {
             "Show in Finder"
         } else {
-            "Show in folder"
+            crate::i18n::tr("Show in folder")
         },
         move |_, cx: &mut App| {
             let path = path.clone();

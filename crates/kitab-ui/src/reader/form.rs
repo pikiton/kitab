@@ -541,7 +541,7 @@ impl Reader {
                         .py(px(5.0))
                         .text_size(px(12.0))
                         .text_color(st.c(|c| c.muted))
-                        .child("This list has no choices"),
+                        .child(crate::i18n::tr("This list has no choices")),
                 )
             })
             .children(rows)

@@ -167,11 +167,13 @@ fn rows(items: Vec<AnyElement>) -> AnyElement {
 pub(super) fn keymap_row(ws: &WeakEntity<Workspace>, st: &Style) -> AnyElement {
     icon_row(
         Some("keyboard"),
-        "Your own keys",
-        "keymap.json adds to these keys or changes them. Save it and come back to Kitab; it applies at once. The palette (Ctrl+K) shows the keys in force.",
+        crate::i18n::tr("Your own keys"),
+        crate::i18n::tr(
+            "keymap.json adds to these keys or changes them. Save it and come back to Kitab; it applies at once. The palette (Ctrl+K) shows the keys in force.",
+        ),
         button(
             "keymap-edit",
-            "Edit keymap.json",
+            crate::i18n::tr("Edit keymap.json"),
             false,
             st,
             act(ws, |ws, cx| ws.edit_keymap(cx)),
@@ -201,7 +203,7 @@ pub(super) fn file_types(ws: &WeakEntity<Workspace>, info: &SystemInfo, st: &Sty
         let control = if store {
             button(
                 "assoc-apps",
-                "Open Default apps",
+                crate::i18n::tr("Open Default apps"),
                 false,
                 st,
                 act(ws, |ws, cx| ws.open_default_apps(cx)),
@@ -274,7 +276,7 @@ pub(super) fn file_types(ws: &WeakEntity<Workspace>, info: &SystemInfo, st: &Sty
         .gap(px(8.0))
         .child(button(
             "assoc-default",
-            "Set up all…",
+            crate::i18n::tr("Set up all…"),
             false,
             st,
             act(ws, |ws, cx| ws.make_default(cx)),
@@ -282,7 +284,7 @@ pub(super) fn file_types(ws: &WeakEntity<Workspace>, info: &SystemInfo, st: &Sty
         .when(defaults, |d| {
             d.child(button(
                 "assoc-apps",
-                "Open Default apps",
+                crate::i18n::tr("Open Default apps"),
                 false,
                 st,
                 act(ws, |ws, cx| ws.open_default_apps(cx)),
@@ -290,7 +292,7 @@ pub(super) fn file_types(ws: &WeakEntity<Workspace>, info: &SystemInfo, st: &Sty
         })
         .child(button(
             "assoc-refresh",
-            "Refresh",
+            crate::i18n::tr("Refresh"),
             false,
             st,
             act(ws, |ws, cx| {
@@ -358,7 +360,7 @@ pub(super) fn file_types(ws: &WeakEntity<Workspace>, info: &SystemInfo, st: &Sty
             },
             button(
                 "assoc-remove",
-                "Remove",
+                crate::i18n::tr("Remove"),
                 true,
                 st,
                 act(ws, |ws, cx| ws.unregister_types(cx)),
@@ -424,11 +426,11 @@ const WATCH_IDS: [&str; 10] = [
 pub(super) fn library(ws: &WeakEntity<Workspace>, info: &SystemInfo, st: &Style) -> AnyElement {
     let mut list = Vec::new();
     match info.watched.as_deref() {
-        None => list.push(icon_row(Some("folder-open"), "Loading…", "", status("…", false, st), st)),
+        None => list.push(icon_row(Some("folder-open"), crate::i18n::tr("Loading…"), "", status("…", false, st), st)),
         Some([]) => list.push(icon_row(
             Some("folder-open"),
-            "No watched folders",
-            "Documents in a watched folder (and the folders inside it) join your library without being opened: they show in Home › All and can go in collections. Search covers each one after it has been opened once.",
+            crate::i18n::tr("No watched folders"),
+            crate::i18n::tr("Documents in a watched folder (and the folders inside it) join your library without being opened: they show in Home › All and can go in collections. Search covers each one after it has been opened once."),
             div().into_any_element(),
             st,
         )),
@@ -469,8 +471,8 @@ pub(super) fn library(ws: &WeakEntity<Workspace>, info: &SystemInfo, st: &Style)
                         div()
                             .flex()
                             .gap(px(8.0))
-                            .child(button("watch-cancel", "Cancel", false, st, cancel))
-                            .child(button("watch-confirm", "Remove", true, st, remove))
+                            .child(button("watch-cancel", crate::i18n::tr("Cancel"), false, st, cancel))
+                            .child(button("watch-confirm", crate::i18n::tr("Remove"), true, st, remove))
                             .into_any_element(),
                         st,
                     ));
@@ -492,14 +494,14 @@ pub(super) fn library(ws: &WeakEntity<Workspace>, info: &SystemInfo, st: &Style)
             .gap(px(8.0))
             .child(button(
                 "watch-add",
-                "Add folder…",
+                crate::i18n::tr("Add folder…"),
                 false,
                 st,
                 act(ws, |ws, cx| ws.watch_folder(cx)),
             ))
             .child(button(
                 "watch-scan",
-                "Look again now",
+                crate::i18n::tr("Look again now"),
                 false,
                 st,
                 act(ws, |ws, cx| ws.scan_watched_then(true, cx)),
@@ -529,11 +531,11 @@ const TRUST_IDS: [&str; 12] = [
 pub(super) fn signing(ws: &WeakEntity<Workspace>, info: &SystemInfo, st: &Style) -> AnyElement {
     let mut list = Vec::new();
     match info.trusted.as_deref() {
-        None => list.push(icon_row(Some("shield"), "Loading…", "", status("…", false, st), st)),
+        None => list.push(icon_row(Some("shield"), crate::i18n::tr("Loading…"), "", status("…", false, st), st)),
         Some([]) => list.push(icon_row(
             Some("shield"),
-            "No trusted certificates",
-            "A signature from a certificate you don't trust shows as \"signer not trusted\". Add your organisation's root certificate, or the signer's own, to trust it.",
+            crate::i18n::tr("No trusted certificates"),
+            crate::i18n::tr("A signature from a certificate you don't trust shows as \"signer not trusted\". Add your organisation's root certificate, or the signer's own, to trust it."),
             div().into_any_element(),
             st,
         )),
@@ -562,7 +564,7 @@ pub(super) fn signing(ws: &WeakEntity<Workspace>, info: &SystemInfo, st: &Style)
             .gap(px(8.0))
             .child(button(
                 "trust-add",
-                "Add certificate…",
+                crate::i18n::tr("Add certificate…"),
                 false,
                 st,
                 act(ws, |ws, cx| ws.add_trusted_cert(cx)),
@@ -593,14 +595,14 @@ pub(super) fn advanced(ws: &WeakEntity<Workspace>, info: &SystemInfo, st: &Style
             .gap(px(8.0))
             .child(button(
                 "history-cancel",
-                "Cancel",
+                crate::i18n::tr("Cancel"),
                 false,
                 st,
                 act(ws, |ws, cx| ws.ask_clear_history(false, cx)),
             ))
             .child(button(
                 "history-confirm",
-                "Clear history",
+                crate::i18n::tr("Clear history"),
                 true,
                 st,
                 act(ws, |ws, cx| ws.clear_history(cx)),
@@ -609,7 +611,7 @@ pub(super) fn advanced(ws: &WeakEntity<Workspace>, info: &SystemInfo, st: &Style
     } else {
         button(
             "history-clear",
-            "Clear…",
+            crate::i18n::tr("Clear…"),
             false,
             st,
             act(ws, |ws, cx| ws.ask_clear_history(true, cx)),
@@ -621,14 +623,14 @@ pub(super) fn advanced(ws: &WeakEntity<Workspace>, info: &SystemInfo, st: &Style
             .gap(px(8.0))
             .child(button(
                 "reset-cancel",
-                "Cancel",
+                crate::i18n::tr("Cancel"),
                 false,
                 st,
                 act(ws, |ws, cx| ws.ask_restore_defaults(false, cx)),
             ))
             .child(button(
                 "reset-confirm",
-                "Restore defaults",
+                crate::i18n::tr("Restore defaults"),
                 true,
                 st,
                 act(ws, |ws, cx| ws.restore_defaults(cx)),
@@ -637,7 +639,7 @@ pub(super) fn advanced(ws: &WeakEntity<Workspace>, info: &SystemInfo, st: &Style
     } else {
         button(
             "reset-ask",
-            "Restore…",
+            crate::i18n::tr("Restore…"),
             false,
             st,
             act(ws, |ws, cx| ws.ask_restore_defaults(true, cx)),
@@ -655,9 +657,9 @@ pub(super) fn advanced(ws: &WeakEntity<Workspace>, info: &SystemInfo, st: &Style
             None,
             icon_row(
                 Some("memory"),
-                "Clear cached pages",
-                "Frees the memory held by rendered pages, fonts and images. Pages render again as you read.",
-                button("cache-clear", "Clear", false, st, act(ws, |ws, cx| ws.clear_caches(cx))),
+                crate::i18n::tr("Clear cached pages"),
+                crate::i18n::tr("Frees the memory held by rendered pages, fonts and images. Pages render again as you read."),
+                button("cache-clear", crate::i18n::tr("Clear"), false, st, act(ws, |ws, cx| ws.clear_caches(cx))),
                 st,
             ),
             st,
@@ -667,11 +669,11 @@ pub(super) fn advanced(ws: &WeakEntity<Workspace>, info: &SystemInfo, st: &Style
             None,
             icon_row(
                 Some("book"),
-                "Welcome to Kitab",
-                "The four-page guide a new Home offers. Opens it in a tab.",
+                crate::i18n::tr("Welcome to Kitab"),
+                crate::i18n::tr("The four-page guide a new Home offers. Opens it in a tab."),
                 button(
                     "welcome-open",
-                    "Open",
+                    crate::i18n::tr("Open"),
                     false,
                     st,
                     act(ws, |ws, cx| ws.open_welcome_later(cx)),
@@ -722,14 +724,14 @@ pub(super) fn advanced(ws: &WeakEntity<Workspace>, info: &SystemInfo, st: &Style
                     Some("database"),
                     "Optimize the database",
                     &format!("Compacts the file that holds your library, marks and bookmarks.{size}"),
-                    button("db-optimize", "Optimize", false, st, act(ws, |ws, cx| ws.optimize_db(cx))),
+                    button("db-optimize", crate::i18n::tr("Optimize"), false, st, act(ws, |ws, cx| ws.optimize_db(cx))),
                     st,
                 ),
                 icon_row(
                     Some("folder-open"),
                     "Data folder",
                     &folder,
-                    button("data-open", "Show", false, st, act(ws, |ws, cx| ws.open_data_folder(cx))),
+                    button("data-open", crate::i18n::tr("Show"), false, st, act(ws, |ws, cx| ws.open_data_folder(cx))),
                     st,
                 ),
             ]),
@@ -774,14 +776,14 @@ fn backup_group(ws: &WeakEntity<Workspace>, info: &SystemInfo, st: &Style) -> An
                     .gap(px(8.0))
                     .child(button(
                         "restore-cancel",
-                        "Cancel",
+                        crate::i18n::tr("Cancel"),
                         false,
                         st,
                         act(ws, |ws, cx| ws.cancel_restore(cx)),
                     ))
                     .child(button(
                         "restore-quit",
-                        "Quit now",
+                        crate::i18n::tr("Quit now"),
                         false,
                         st,
                         act(ws, |ws, cx| ws.quit_for_restore(cx)),
@@ -792,11 +794,13 @@ fn backup_group(ws: &WeakEntity<Workspace>, info: &SystemInfo, st: &Style) -> An
         }
         None => icon_row(
             Some("history"),
-            "Restore from a backup",
-            "Bring back the settings and library from a backup file. It replaces what's here the next time Kitab opens.",
+            crate::i18n::tr("Restore from a backup"),
+            crate::i18n::tr(
+                "Bring back the settings and library from a backup file. It replaces what's here the next time Kitab opens.",
+            ),
             button(
                 "restore-pick",
-                "Restore…",
+                crate::i18n::tr("Restore…"),
                 false,
                 st,
                 act(ws, |ws, cx| ws.restore_backup(cx)),
@@ -810,8 +814,10 @@ fn backup_group(ws: &WeakEntity<Workspace>, info: &SystemInfo, st: &Style) -> An
         rows(vec![
             icon_row(
                 Some("download"),
-                "Back up Kitab",
-                "Your settings, shortcuts, library, collections, reading places, bookmarks, notes and trusted certificates, in one file. Your documents themselves aren't in it.",
+                crate::i18n::tr("Back up Kitab"),
+                crate::i18n::tr(
+                    "Your settings, shortcuts, library, collections, reading places, bookmarks, notes and trusted certificates, in one file. Your documents themselves aren't in it.",
+                ),
                 button(
                     "backup-make",
                     if busy { "Working…" } else { "Back up…" },
@@ -929,7 +935,7 @@ pub(super) fn about(ws: &WeakEntity<Workspace>, info: &SystemInfo, st: &Style) -
             format!("You have version {version}."),
             button(
                 "update-check",
-                "Check now",
+                crate::i18n::tr("Check now"),
                 false,
                 st,
                 act(ws, |ws, cx| ws.check_for_updates(true, cx)),
@@ -940,7 +946,7 @@ pub(super) fn about(ws: &WeakEntity<Workspace>, info: &SystemInfo, st: &Style) -
             format!("Kitab {version} is the latest version."),
             button(
                 "update-check",
-                "Check again",
+                crate::i18n::tr("Check again"),
                 false,
                 st,
                 act(ws, |ws, cx| ws.check_for_updates(true, cx)),
@@ -950,7 +956,7 @@ pub(super) fn about(ws: &WeakEntity<Workspace>, info: &SystemInfo, st: &Style) -
             format!("Kitab {} is available. You have {version}.", r.version),
             button(
                 "update-install",
-                "Install",
+                crate::i18n::tr("Install"),
                 false,
                 st,
                 act(ws, |ws, cx| ws.install_update(cx)),
@@ -964,7 +970,7 @@ pub(super) fn about(ws: &WeakEntity<Workspace>, info: &SystemInfo, st: &Style) -
             ),
             button(
                 "update-scoop",
-                "Copy command",
+                crate::i18n::tr("Copy command"),
                 false,
                 st,
                 act(ws, |ws, cx| ws.copy_scoop_update(cx)),
@@ -974,7 +980,7 @@ pub(super) fn about(ws: &WeakEntity<Workspace>, info: &SystemInfo, st: &Style) -
             format!("Kitab {} is available. You have {version}.", r.version),
             button(
                 "update-view",
-                "View update",
+                crate::i18n::tr("View update"),
                 false,
                 st,
                 // The release page in the browser: no dialog over Settings.
@@ -992,7 +998,7 @@ pub(super) fn about(ws: &WeakEntity<Workspace>, info: &SystemInfo, st: &Style) -
             ),
             button(
                 "update-restart",
-                "Restart now",
+                crate::i18n::tr("Restart now"),
                 false,
                 st,
                 act_window(ws, |ws, window, cx| ws.restart_to_update(window, cx)),
@@ -1002,7 +1008,7 @@ pub(super) fn about(ws: &WeakEntity<Workspace>, info: &SystemInfo, st: &Style) -
             e.clone(),
             button(
                 "update-check",
-                "Try again",
+                crate::i18n::tr("Try again"),
                 false,
                 st,
                 act(ws, |ws, cx| ws.check_for_updates(true, cx)),
@@ -1056,8 +1062,8 @@ pub(super) fn about(ws: &WeakEntity<Workspace>, info: &SystemInfo, st: &Style) -
                         .id("about-version")
                         .text_size(px(12.5))
                         .text_color(st.c(|c| c.muted))
-                        .tip("The version you're running")
-                        .child(format!("Version {version}")),
+                        .tip(crate::i18n::tr("The version you're running"))
+                        .child(crate::i18n::trf("Version {version}", &[("version", version)])),
                 )
                 .child(
                     div()
@@ -1088,8 +1094,8 @@ pub(super) fn about(ws: &WeakEntity<Workspace>, info: &SystemInfo, st: &Style) -
                 icon_row(Some("download"), "Check for updates", &line, control, st),
                 icon_row(
                     Some("refresh"),
-                    "Check on start-up",
-                    "Shortly after Kitab opens, and every six hours, it asks GitHub for the latest version number. Nothing about you or your files is sent.",
+                    crate::i18n::tr("Check on start-up"),
+                    crate::i18n::tr("Shortly after Kitab opens, and every six hours, it asks GitHub for the latest version number. Nothing about you or your files is sent."),
                     switch(
                         "update-auto",
                         st.update_check,
@@ -1121,13 +1127,13 @@ pub(super) fn about(ws: &WeakEntity<Workspace>, info: &SystemInfo, st: &Style) -
             "Links",
             None,
             rows(vec![
-                link("about-guide", "book", "Guide", "kitab.t21.dev/docs", kitab_os::update::DOCS.to_string()),
-                link("about-repo", "brand/github", "Source code", "github.com/t21dev/kitab", REPO.to_string()),
-                link("about-changes", "history", "What's new", "The changelog for every version.", format!("{REPO}/blob/main/CHANGELOG.md")),
-                link("about-issue", "brand/github", "Report a problem", "Opens a new issue on GitHub.", kitab_os::update::NEW_ISSUE.to_string()),
-                link("about-privacy", "shield", "Privacy policy", "No telemetry; your files stay on your computer.", format!("{REPO}/blob/main/PRIVACY.md")),
-                link("about-licence", "scale", "Licence", "GNU Affero General Public License 3.0 or later.", format!("{REPO}/blob/main/LICENSE")),
-                link("about-notice", "file", "Third-party notices", "MuPDF, GPUI, fonts and the other parts Kitab is built from.", format!("{REPO}/blob/main/NOTICE")),
+                link("about-guide", "book", crate::i18n::tr("Guide"), "kitab.t21.dev/docs", kitab_os::update::DOCS.to_string()),
+                link("about-repo", "brand/github", crate::i18n::tr("Source code"), "github.com/pikiton/kitab", REPO.to_string()),
+                link("about-changes", "history", crate::i18n::tr("What's new"), "The changelog for every version.", format!("{REPO}/blob/main/CHANGELOG.md")),
+                link("about-issue", "brand/github", crate::i18n::tr("Report a problem"), "Opens a new issue on GitHub.", kitab_os::update::NEW_ISSUE.to_string()),
+                link("about-privacy", "shield", crate::i18n::tr("Privacy policy"), "No telemetry; your files stay on your computer.", format!("{REPO}/blob/main/PRIVACY.md")),
+                link("about-licence", "scale", crate::i18n::tr("Licence"), "GNU Affero General Public License 3.0 or later.", format!("{REPO}/blob/main/LICENSE")),
+                link("about-notice", "file", crate::i18n::tr("Third-party notices"), "MuPDF, GPUI, fonts and the other parts Kitab is built from.", format!("{REPO}/blob/main/NOTICE")),
             ]),
             st,
         ))

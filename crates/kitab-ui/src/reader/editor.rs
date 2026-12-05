@@ -1914,7 +1914,7 @@ impl Reader {
                     .id("editor-json-error")
                     .text_size(px(12.5))
                     .text_color(st.c(|c| c.warn))
-                    .tip("Kitab still saves it as written")
+                    .tip(crate::i18n::tr("Kitab still saves it as written"))
                     .child(format!("Not valid JSON at Ln {l}, Col {c}"))
             }))
             .children(note.map(|n| {
@@ -1940,7 +1940,7 @@ impl Reader {
             )
             .child(
                 button("md-save", "Save", false)
-                    .tip("Save  Ctrl+S")
+                    .tip(crate::i18n::tr("Save  Ctrl+S"))
                     .on_click(cx.listener(|r, _, _, cx| r.save_markdown(cx))),
             )
             // Markdown goes back to its preview; a text file opened as a book
@@ -1952,7 +1952,7 @@ impl Reader {
                         if from_book { "Back to book" } else { "Done" },
                         true,
                     )
-                    .tip("Back to reading  Ctrl+E")
+                    .tip(crate::i18n::tr("Back to reading  Ctrl+E"))
                     .on_click(cx.listener(|r, _, window, cx| r.done_editing(window, cx))),
                 )
             });
@@ -2260,7 +2260,9 @@ impl Reader {
                     .cursor(gpui::CursorStyle::ResizeColumn)
                     .when(held, |d| d.bg(accent.opacity(0.6)))
                     .when(!held, |d| d.hover(|h| h.bg(accent.opacity(0.35))))
-                    .tip("Drag to resize. Double-click to split evenly")
+                    .tip(crate::i18n::tr(
+                        "Drag to resize. Double-click to split evenly",
+                    ))
                     .on_mouse_down(
                         MouseButton::Left,
                         cx.listener(|r, e: &MouseDownEvent, _, cx| {

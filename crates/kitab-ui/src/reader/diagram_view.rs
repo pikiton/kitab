@@ -915,7 +915,7 @@ impl Reader {
                             .text_size(px(12.5))
                             .text_color(st.c(|c| c.muted))
                             .hover(|d| d.bg(st.hover_bg()).text_color(st.c(|c| c.text)))
-                            .tip("Actual size  1")
+                            .tip(crate::i18n::tr("Actual size  1"))
                             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                             .on_click({
                                 let reader = reader.clone();
@@ -990,7 +990,7 @@ impl Reader {
                 .justify_center()
                 .text_size(px(13.0))
                 .text_color(st.c(|c| c.faint))
-                .child("Drawing the diagram…")
+                .child(crate::i18n::tr("Drawing the diagram…"))
                 .into_any_element(),
         };
 
@@ -1000,7 +1000,9 @@ impl Reader {
             .bottom(px(16.0))
             .text_size(px(11.5))
             .text_color(st.c(|c| c.faint))
-            .child("Scroll to zoom · drag to move · Esc closes");
+            .child(crate::i18n::tr(
+                "Scroll to zoom · drag to move · Esc closes",
+            ));
 
         let panel = div()
             .id("diagram-box")

@@ -56,6 +56,8 @@ pub(super) struct ToolsState {
     pub split: Option<Entity<Reader>>,
     pub preview: bool,
     pub preview_tabs: Vec<Entity<Reader>>,
+    pub preview_history: Vec<Entity<Reader>>,
+    pub preview_history_pos: usize,
     pub preview_collapsed: bool,
     pub preview_expanded: bool,
     pub preview_drag: bool,
@@ -77,6 +79,8 @@ impl ToolsState {
             split: None,
             preview: false,
             preview_tabs: Vec::new(),
+            preview_history: Vec::new(),
+            preview_history_pos: 0,
             preview_collapsed: false,
             preview_expanded: false,
             preview_drag: false,
@@ -326,7 +330,11 @@ impl Workspace {
                     }
                     ws.dismiss_toast(serial, cx);
                 }))
-                .child(if is_pdf { "Open" } else { "Show in folder" })
+                .child(if is_pdf {
+                    "Open"
+                } else {
+                    crate::i18n::tr("Show in folder")
+                })
         });
         let pill = div()
             .relative()
@@ -688,7 +696,7 @@ impl Workspace {
                     .text_size(px(15.0))
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(st.c(|c| c.text))
-                    .child("Save pages as a new PDF"),
+                    .child(crate::i18n::tr("Save pages as a new PDF")),
             )
             .child(
                 div()
@@ -1205,6 +1213,8 @@ impl Workspace {
         if self.tools.split.take().is_some() {
             self.tools.preview = false;
             self.tools.preview_tabs.clear();
+            self.tools.preview_history.clear();
+            self.tools.preview_history_pos = 0;
             self.tools.preview_drag = false;
             self.tools.preview_request += 1;
             self.watch_active(cx);
@@ -1273,13 +1283,13 @@ impl Workspace {
         );
         let mut items = vec![
             MenuItem::new(
-                "Page tools…",
+                crate::i18n::tr("Page tools…"),
                 self.on_ws(cx, |ws, window, cx| ws.open_page_tools(window, cx)),
             )
             .icon("pages")
             .disabled(!is_pdf),
             MenuItem::new(
-                "Save pages as a new PDF…",
+                crate::i18n::tr("Save pages as a new PDF…"),
                 self.on_ws(cx, move |ws, window, cx| {
                     ws.open_extract(r1.clone(), window, cx)
                 }),
@@ -1295,7 +1305,7 @@ impl Workspace {
             )
             .icon("file"),
             MenuItem::new(
-                "Merge with other PDFs…",
+                crate::i18n::tr("Merge with other PDFs…"),
                 self.on_ws(cx, move |ws, window, cx| {
                     ws.merge_with(r2.clone(), window, cx)
                 }),
@@ -1303,7 +1313,7 @@ impl Workspace {
             .icon("copy")
             .disabled(!is_pdf),
             MenuItem::new(
-                "Make a PDF from pictures…",
+                crate::i18n::tr("Make a PDF from pictures…"),
                 self.on_ws(cx, |ws, window, cx| ws.images_to_pdf(window, cx)),
             )
             .icon("file"),
@@ -1312,7 +1322,7 @@ impl Workspace {
         if side {
             items.push(
                 MenuItem::new(
-                    "Close split view",
+                    crate::i18n::tr("Close split view"),
                     self.on_ws(cx, |ws, _, cx| ws.close_split(cx)),
                 )
                 .icon("sidebar")
@@ -1321,7 +1331,7 @@ impl Workspace {
         } else {
             items.push(
                 MenuItem::new(
-                    "Open to the side",
+                    crate::i18n::tr("Open to the side"),
                     self.on_ws(cx, move |ws, _, cx| ws.split_with(r3.clone(), cx)),
                 )
                 .icon("sidebar")

@@ -751,7 +751,7 @@ impl Workspace {
                     .text_size(px(15.0))
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(st.c(|c| c.text))
-                    .child("Print"),
+                    .child(crate::i18n::tr("Print")),
             )
             .child(
                 div()
@@ -844,7 +844,7 @@ impl Workspace {
             None => div()
                 .text_size(px(12.5))
                 .text_color(st.c(|c| c.faint))
-                .child("Looking for printers…")
+                .child(crate::i18n::tr("Looking for printers…"))
                 .into_any_element(),
             Some(Err(e)) => div()
                 .text_size(px(12.5))
@@ -888,7 +888,7 @@ impl Workspace {
                                     div()
                                         .text_size(px(11.0))
                                         .text_color(st.c(|c| c.faint))
-                                        .child("Default"),
+                                        .child(crate::i18n::tr("Default")),
                                 )
                             }),
                     );

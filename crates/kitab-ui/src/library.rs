@@ -90,7 +90,7 @@ impl ShelfSort {
 
     pub fn label(self) -> &'static str {
         match self {
-            Self::Opened => "Recently opened",
+            Self::Opened => crate::i18n::tr("Recently opened"),
             Self::Title => "Title",
             Self::FileName => "File name",
             Self::Added => "Recently added",

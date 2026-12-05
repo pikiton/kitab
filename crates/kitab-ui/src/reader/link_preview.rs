@@ -455,7 +455,7 @@ impl Reader {
                     .py(px(10.0))
                     .text_size(px(13.0))
                     .text_color(st.c(|c| c.muted))
-                    .child("Couldn't draw that part of the page.")
+                    .child(crate::i18n::tr("Couldn't draw that part of the page."))
                     .into_any_element(),
                 CARD_W,
             ),
@@ -534,7 +534,7 @@ impl Reader {
                     .rounded(px(7.0))
                     .cursor_pointer()
                     .hover(|d| d.bg(st.hover_bg()))
-                    .tip("Close  Esc")
+                    .tip(crate::i18n::tr("Close  Esc"))
                     .on_click(cx.listener(|r, _, _, cx| {
                         r.close_link_preview(cx);
                     }))
@@ -560,7 +560,7 @@ impl Reader {
                     .truncate()
                     .text_size(px(11.0))
                     .text_color(st.c(|c| c.faint))
-                    .child("In this document"),
+                    .child(crate::i18n::tr("In this document")),
             )
             .child(
                 crate::kbd::stop_solid(div().id("link-preview-go"), st)
@@ -582,7 +582,7 @@ impl Reader {
                             .into_owned(),
                     )
                     .on_click(cx.listener(|r, _, _, cx| r.go_to_preview(cx)))
-                    .child("Go there")
+                    .child(crate::i18n::tr("Go there"))
                     .child(
                         svg()
                             .path(icon("arrow-right"))

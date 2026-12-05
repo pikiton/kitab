@@ -361,7 +361,7 @@ impl Workspace {
                     .text_size(px(15.0))
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(st.c(|c| c.text))
-                    .child("Sign this PDF"),
+                    .child(crate::i18n::tr("Sign this PDF")),
             )
             .child(
                 div()
@@ -466,7 +466,7 @@ impl Workspace {
                     .text_size(px(15.0))
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(st.c(|c| c.text))
-                    .child("Sign it?"),
+                    .child(crate::i18n::tr("Sign it?")),
             )
             .child(row(
                 "Signer",
@@ -488,9 +488,9 @@ impl Workspace {
                 div()
                     .text_size(px(12.0))
                     .text_color(st.c(|c| c.faint))
-                    .child(
+                    .child(crate::i18n::tr(
                         "The original stays as it is. Signatures already in the file stay valid.",
-                    ),
+                    )),
             )
             .child(
                 div()

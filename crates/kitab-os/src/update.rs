@@ -115,18 +115,18 @@ pub fn managed_hint(by: &str) -> &'static str {
 }
 
 /// The project on GitHub.
-pub const REPO: &str = "https://github.com/t21dev/kitab";
+pub const REPO: &str = "https://github.com/pikiton/kitab";
 /// The user guide on the website.
 pub const DOCS: &str = "https://kitab.t21.dev/docs";
 /// Where a new issue starts: GitHub offers the bug and feature forms.
-pub const NEW_ISSUE: &str = "https://github.com/t21dev/kitab/issues/new/choose";
+pub const NEW_ISSUE: &str = "https://github.com/pikiton/kitab/issues/new/choose";
 /// The latest release's page, where Download goes.
-pub const RELEASES_PAGE: &str = "https://github.com/t21dev/kitab/releases/latest";
+pub const RELEASES_PAGE: &str = "https://github.com/pikiton/kitab/releases/latest";
 /// The API answer for the latest published release (drafts and pre-releases
 /// are left out by GitHub).
-const LATEST_API: &str = "https://api.github.com/repos/t21dev/kitab/releases/latest";
+const LATEST_API: &str = "https://api.github.com/repos/pikiton/kitab/releases/latest";
 /// The same answer from Kitab's website, which has no request limit.
-const SITE_LATEST: &str = "https://kitab.t21.dev/latest.json";
+const SITE_LATEST: &str = "https://raw.githubusercontent.com/pikiton/kitab/main/latest.json";
 /// The answer is a few kilobytes; anything near this is not GitHub's.
 const MAX_BYTES: usize = 1 << 20;
 
@@ -597,7 +597,7 @@ mod tests {
     fn a_release_is_read_and_compared() {
         let r = parse_release(&github(
             "v0.2.0",
-            "https://github.com/t21dev/kitab/releases/tag/v0.2.0",
+            "https://github.com/pikiton/kitab/releases/tag/v0.2.0",
         ))
         .expect("parses");
         assert_eq!(r.version, "0.2.0");
@@ -617,7 +617,7 @@ mod tests {
     #[test]
     fn the_website_answers_when_github_cannot() {
         let site = parse_site(
-            r#"{"version":"0.8.0","url":"https://github.com/t21dev/kitab/releases/tag/v0.8.0","published":"2026-11-17","notes":"- X"}"#,
+            r#"{"version":"0.8.0","url":"https://github.com/pikiton/kitab/releases/tag/v0.8.0","published":"2026-11-17","notes":"- X"}"#,
         )
         .expect("parses");
         assert_eq!(
@@ -634,7 +634,7 @@ mod tests {
         // A website not yet redeployed loses to GitHub's newer answer.
         let gh = parse_release(&github(
             "v0.9.0",
-            "https://github.com/t21dev/kitab/releases/tag/v0.9.0",
+            "https://github.com/pikiton/kitab/releases/tag/v0.9.0",
         ))
         .unwrap();
         assert_eq!(newest(vec![Ok(gh), Ok(site)]).unwrap().version, "0.9.0");
@@ -652,11 +652,11 @@ mod tests {
 
     #[test]
     fn the_release_page_redirect_gives_the_number() {
-        let r = release_from_page("https://github.com/t21dev/kitab/releases/tag/v0.9.0").unwrap();
+        let r = release_from_page("https://github.com/pikiton/kitab/releases/tag/v0.9.0").unwrap();
         assert_eq!(r.version, "0.9.0");
         assert!(release_from_page("https://evil.example/releases/tag/v9.9.9").is_none());
-        assert!(release_from_page("https://github.com/t21dev/kitab/releases").is_none());
-        assert!(release_from_page("https://github.com/t21dev/kitab/releases/tag/v1;rm").is_none());
+        assert!(release_from_page("https://github.com/pikiton/kitab/releases").is_none());
+        assert!(release_from_page("https://github.com/pikiton/kitab/releases/tag/v1;rm").is_none());
         // A stale website loses to the page; the same number prefers notes.
         let stale = Release {
             version: "0.8.1".into(),

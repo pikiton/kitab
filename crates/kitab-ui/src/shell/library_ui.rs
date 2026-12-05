@@ -239,7 +239,7 @@ impl Workspace {
                     div()
                         .text_size(st.px(|m| m.ui_text))
                         .text_color(st.c(|c| c.faint))
-                        .child("Searching…"),
+                        .child(crate::i18n::tr("Searching…")),
                 )
             }
             Some(hits) if hits.is_empty() => {
@@ -428,7 +428,7 @@ impl Workspace {
                         div()
                             .text_size(px(11.0))
                             .text_color(st.c(|c| c.faint))
-                            .child("Last 4 weeks"),
+                            .child(crate::i18n::tr("Last 4 weeks")),
                     ),
                 )
                 .into_any_element(),

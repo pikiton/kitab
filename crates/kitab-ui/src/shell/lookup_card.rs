@@ -262,7 +262,7 @@ impl Workspace {
                     .rounded(px(7.0))
                     .cursor_pointer()
                     .hover(|d| d.bg(st.hover_bg()))
-                    .tip("Close  Esc")
+                    .tip(crate::i18n::tr("Close  Esc"))
                     .on_click(cx.listener(|ws, _, window, cx| ws.close_lookup(window, cx)))
                     .child(
                         svg()

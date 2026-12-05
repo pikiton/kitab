@@ -100,7 +100,7 @@ impl Reader {
                 .cursor_pointer()
                 .text_color(colour)
                 .hover(|d| d.bg(st.hover_bg()))
-                .tip("Show signatures")
+                .tip(crate::i18n::tr("Show signatures"))
                 .on_click(cx.listener(|_, _, _, cx| cx.emit(ReaderEvent::ShowSignatures)))
                 .child(
                     svg()

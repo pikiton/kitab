@@ -448,7 +448,7 @@ impl Workspace {
                             .text_size(px(15.0))
                             .font_weight(FontWeight::SEMIBOLD)
                             .text_color(st.c(|c| c.text))
-                            .child("Save diagram"),
+                            .child(crate::i18n::tr("Save diagram")),
                     )
                     .child(
                         div()

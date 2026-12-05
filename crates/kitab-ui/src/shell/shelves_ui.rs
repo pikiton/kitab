@@ -346,7 +346,7 @@ impl Workspace {
                                 .path(crate::icons::icon("link"))
                                 .text_color(st.c(|c| c.muted)),
                         )
-                        .tip("Follows a folder: new files join it, files gone from the folder leave it")
+                        .tip(crate::i18n::tr("Follows a folder: new files join it, files gone from the folder leave it"))
                 })
                 .child(div().min_w_0().truncate().child(label));
             if let ShelfKind::Collection(id) = kind {
@@ -388,7 +388,9 @@ impl Workspace {
                 .text_color(st.c(|c| c.faint))
                 .cursor_pointer()
                 .hover(|d| d.bg(st.hover_bg()).text_color(st.c(|c| c.text)))
-                .tip("A new collection with every document in a folder, kept in step with it")
+                .tip(crate::i18n::tr(
+                    "A new collection with every document in a folder, kept in step with it",
+                ))
                 .on_click(cx.listener(|ws, _, _, cx| ws.collect_folder(None, cx)))
                 .child(crate::i18n::tr("+ From folder")),
         );
@@ -412,7 +414,9 @@ impl Workspace {
                                 cx.listener(|ws, _, _, cx| ws.sync_collections_then(true, cx)),
                             )
                     })
-                    .tip("Bring every collection that follows a folder up to date")
+                    .tip(crate::i18n::tr(
+                        "Bring every collection that follows a folder up to date",
+                    ))
                     .child(
                         gpui::svg()
                             .size(px(12.0))
@@ -445,7 +449,7 @@ impl Workspace {
                     .text_color(st.c(|c| c.muted))
                     .cursor_pointer()
                     .hover(|d| d.bg(st.hover_bg()).text_color(st.c(|c| c.text)))
-                    .tip("How this shelf is ordered")
+                    .tip(crate::i18n::tr("How this shelf is ordered"))
                     .on_mouse_down(
                         MouseButton::Left,
                         cx.listener(move |ws, e: &MouseDownEvent, window, cx| {
@@ -687,7 +691,7 @@ impl Workspace {
         let p = path.to_path_buf();
         items.push(
             MenuItem::new(
-                "Favourite",
+                crate::i18n::tr("Favourite"),
                 self.on_ws(cx, move |ws, _, cx| {
                     let (library, p) = (ws.library.clone(), p.clone());
                     cx.spawn(async move |this, cx| {
@@ -708,7 +712,7 @@ impl Workspace {
         let p = path.to_path_buf();
         items.push(
             MenuItem::new(
-                "Mark finished",
+                crate::i18n::tr("Mark finished"),
                 self.on_ws(cx, move |ws, _, cx| {
                     let (library, p) = (ws.library.clone(), p.clone());
                     cx.spawn(async move |this, cx| {
@@ -753,7 +757,7 @@ impl Workspace {
         let p = path.to_path_buf();
         items.push(
             MenuItem::new(
-                "New collection…",
+                crate::i18n::tr("New collection…"),
                 self.on_ws(cx, move |ws, window, cx| {
                     ws.name_collection(None, Some(p.clone()), window, cx)
                 }),
@@ -777,7 +781,7 @@ impl Workspace {
             .any(|c| c.id == id && c.synced);
         let mut items = vec![
             MenuItem::new(
-                "Add a folder…",
+                crate::i18n::tr("Add a folder…"),
                 self.on_ws(cx, move |ws, _, cx| ws.collect_folder(Some(id), cx)),
             )
             .icon("folder-open"),
@@ -785,14 +789,14 @@ impl Workspace {
         if synced {
             items.push(
                 MenuItem::new(
-                    "Sync folders now",
+                    crate::i18n::tr("Sync folders now"),
                     self.on_ws(cx, |ws, _, cx| ws.sync_collections_then(true, cx)),
                 )
                 .icon("refresh"),
             );
             items.push(
                 MenuItem::new(
-                    "Stop following its folder",
+                    crate::i18n::tr("Stop following its folder"),
                     self.on_ws(cx, move |ws, _, cx| {
                         let library = ws.library.clone();
                         cx.spawn(async move |this, cx| {
@@ -816,14 +820,14 @@ impl Workspace {
         }
         items.extend([
             MenuItem::new(
-                "Rename…",
+                crate::i18n::tr("Rename…"),
                 self.on_ws(cx, move |ws, window, cx| {
                     ws.name_collection(Some(id), None, window, cx)
                 }),
             )
             .icon("edit"),
             MenuItem::new(
-                "Delete collection",
+                crate::i18n::tr("Delete collection"),
                 self.on_ws(cx, move |ws, _, cx| {
                     let library = ws.library.clone();
                     cx.spawn(async move |this, cx| {

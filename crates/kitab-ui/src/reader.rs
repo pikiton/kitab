@@ -2798,7 +2798,7 @@ impl Reader {
                     .bg(st.c(|c| c.desk))
                     .text_color(st.c(|c| c.faint))
                     .text_size(st.px(|m| m.ui_text))
-                    .child("Opening…")
+                    .child(crate::i18n::tr("Opening…"))
                     .into_any_element(),
             ),
             Status::Failed(e) => {
@@ -2870,7 +2870,7 @@ impl Reader {
                                             if cfg!(target_os = "macos") {
                                                 "Show in Finder"
                                             } else {
-                                                "Show in folder"
+                                                crate::i18n::tr("Show in folder")
                                             },
                                             false,
                                         )
@@ -2949,7 +2949,9 @@ impl Reader {
                             .overflow_hidden()
                             .when(dots.chars().count() > 30, |d| d.justify_end())
                             .child(if dots.is_empty() {
-                                div().text_color(st.c(|c| c.faint)).child("Password")
+                                div()
+                                    .text_color(st.c(|c| c.faint))
+                                    .child(crate::i18n::tr("Password"))
                             } else {
                                 div().flex_none().whitespace_nowrap().child(dots)
                             }),
@@ -2972,7 +2974,7 @@ impl Reader {
                             .on_click(cx.listener(|r, _, window, cx| {
                                 r.submit_password(&SubmitPassword, window, cx)
                             }))
-                            .child("Open"),
+                            .child(crate::i18n::tr("Open")),
                     )
                     .child(
                         div()
@@ -3016,7 +3018,7 @@ impl Render for Reader {
                 .bg(st.c(|c| c.bg))
                 .text_size(st.px(|m| m.ui_text))
                 .text_color(st.c(|c| c.muted))
-                .child("This document hit a problem while being drawn. Changes you hadn't saved are kept; close the tab and open it again.")
+                .child(crate::i18n::tr("This document hit a problem while being drawn. Changes you hadn't saved are kept; close the tab and open it again."))
                 .into_any_element()
         })
     }
@@ -3776,7 +3778,7 @@ impl Reader {
             return Some(match st.page_nav {
                 PageNav::Stepper => vec![
                     nav_button("prev-screen", "chevron-left", st)
-                        .tip("Up a screen  Page Up")
+                        .tip(crate::i18n::tr("Up a screen  Page Up"))
                         .on_click(cx.listener(|r, _, _, cx| {
                             r.list.scroll_by(px(-r.viewport.1 * 0.9));
                             cx.notify()
@@ -3784,7 +3786,7 @@ impl Reader {
                         .into_any_element(),
                     read,
                     nav_button("next-screen", "chevron-right", st)
-                        .tip("Down a screen  Page Down")
+                        .tip(crate::i18n::tr("Down a screen  Page Down"))
                         .on_click(cx.listener(|r, _, _, cx| {
                             r.list.scroll_by(px(r.viewport.1 * 0.9));
                             cx.notify()
@@ -3814,13 +3816,13 @@ impl Reader {
             ],
             PageNav::Stepper => vec![
                 nav_button("prev-page", "chevron-left", st)
-                    .tip("Previous page  Left")
+                    .tip(crate::i18n::tr("Previous page  Left"))
                     .on_click(cx.listener(|r, _, _, cx| r.prev_page(cx)))
                     .into_any_element(),
                 field,
                 div().child(format!("of {count}")).into_any_element(),
                 nav_button("next-page", "chevron-right", st)
-                    .tip("Next page  Right")
+                    .tip(crate::i18n::tr("Next page  Right"))
                     .on_click(cx.listener(|r, _, _, cx| r.next_page(cx)))
                     .into_any_element(),
             ],
@@ -3828,7 +3830,9 @@ impl Reader {
             PageNav::Hidden => {
                 self.page_edit.as_ref()?;
                 vec![
-                    div().child("Go to page").into_any_element(),
+                    div()
+                        .child(crate::i18n::tr("Go to page"))
+                        .into_any_element(),
                     field,
                     div().child(format!("of {count}")).into_any_element(),
                 ]
@@ -3928,7 +3932,7 @@ impl Reader {
             })
             .when(editing, |d| d.bg(st.c(|c| c.hover)).shadow(st.well()))
             .when(!editing, |d| d.hover(|d| d.bg(st.hover_bg())))
-            .tip("Go to page  Ctrl+G")
+            .tip(crate::i18n::tr("Go to page  Ctrl+G"))
             .child(if editing {
                 div()
                     .flex()

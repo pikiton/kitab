@@ -1785,13 +1785,13 @@ impl Reader {
                     .child(sep())
                     .child(
                         dock::dock_button("markup-undo", "undo", false, st)
-                            .tip("Undo  Ctrl+Z")
+                            .tip(crate::i18n::tr("Undo  Ctrl+Z"))
                             .when(m.undo.is_empty(), |b| b.opacity(0.4))
                             .on_click(cx.listener(|r, _, _, cx| r.markup_undo(cx))),
                     )
                     .child(
                         dock::dock_button("markup-redo", "redo", false, st)
-                            .tip("Redo  Ctrl+Y")
+                            .tip(crate::i18n::tr("Redo  Ctrl+Y"))
                             .when(m.redo.is_empty(), |b| b.opacity(0.4))
                             .on_click(cx.listener(|r, _, _, cx| r.markup_redo(cx))),
                     ),
@@ -1929,7 +1929,7 @@ impl Reader {
             .collect();
         out.push(
             swatch(("markup-colour", 99), custom_on || m.picker, custom)
-                .tip("More colours")
+                .tip(crate::i18n::tr("More colours"))
                 .on_click(cx.listener(|r, _, _, cx| {
                     r.markup.picker = !r.markup.picker;
                     r.markup.hex = None;
@@ -2054,7 +2054,7 @@ impl Reader {
             .cursor_text()
             .text_size(px(12.0))
             .text_color(st.c(|c| c.text))
-            .tip("Type a hex colour, like #2E8B57")
+            .tip(crate::i18n::tr("Type a hex colour, like #2E8B57"))
             .child(shown)
             .when(editing, |d| {
                 d.child(
@@ -2086,7 +2086,7 @@ impl Reader {
                 div()
                     .text_size(px(11.0))
                     .text_color(st.c(|c| c.faint))
-                    .child("Hex, e.g. #2E8B57"),
+                    .child(crate::i18n::tr("Hex, e.g. #2E8B57")),
             )
             .into_any_element()
     }

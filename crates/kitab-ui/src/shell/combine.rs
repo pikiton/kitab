@@ -487,7 +487,9 @@ impl Workspace {
                     )
                     .child(
                         ghost_btn("combine-sort", "Sort by name", None)
-                            .tip("Put them in the order a folder lists them (2 before 10)")
+                            .tip(crate::i18n::tr(
+                                "Put them in the order a folder lists them (2 before 10)",
+                            ))
                             .on_click(cx.listener(|ws, _, _, cx| ws.combine_sort(cx))),
                     )
                     .child(

@@ -222,7 +222,10 @@ impl Reader {
                 let at = self.current_page();
                 let label = self.page_label(at, st);
                 if label == (at + 1).to_string() {
-                    parts.push(format!("Page {label} of {count}"));
+                    parts.push(crate::i18n::trf(
+                        "Page {label} of {count}",
+                        &[("label", &label.to_string()), ("count", &count.to_string())],
+                    ));
                 } else {
                     // The label, and where it is: "Page iv (4 of 312)".
                     parts.push(format!("Page {label} ({} of {count})", at + 1));

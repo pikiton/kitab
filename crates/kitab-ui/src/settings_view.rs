@@ -343,7 +343,7 @@ pub fn panel(
                         .justify_center()
                         .rounded(st.px(|m| m.control_radius))
                         .hover(|d| d.bg(st.hover_bg()))
-                        .tip("Close  Esc")
+                        .tip(crate::i18n::tr("Close  Esc"))
                         .on_click(move |_, window, cx| {
                             let _ = close_ws.update(cx, |ws, cx| ws.close_settings(window, cx));
                         })
@@ -613,8 +613,8 @@ fn appearance(
             "Tabs",
             None,
             div().flex().flex_col().gap(px(12.0)).child(tab_cards).child(well_row(
-                "The + button",
-                "What a new tab opens.",
+                crate::i18n::tr("The + button"),
+                crate::i18n::tr("What a new tab opens."),
                 div()
                     .id("new-tab-choice")
                     .child(segmented(
@@ -634,7 +634,7 @@ fn appearance(
                 st,
             )).child(well_row(
                 "Show arrows when tabs don\u{2019}t fit",
-                "Arrows either side of the tabs that page the hidden ones into view.",
+                crate::i18n::tr("Arrows either side of the tabs that page the hidden ones into view."),
                 switch(
                     "tab-arrows",
                     st.tab_arrows,
@@ -643,8 +643,8 @@ fn appearance(
                 ),
                 st,
             )).child(well_row(
-                "Show how many tabs are open",
-                "A small number at the right of the title bar.",
+                crate::i18n::tr("Show how many tabs are open"),
+                crate::i18n::tr("A small number at the right of the title bar."),
                 switch(
                     "tab-count",
                     st.tab_count,
@@ -659,7 +659,7 @@ fn appearance(
             "Menu bar",
             Some("File, Edit, View, Go, Tools and Help in a row under the title bar. Alt and a menu\u{2019}s first letter opens it."),
             well_row(
-                "Show the menu bar",
+                crate::i18n::tr("Show the menu bar"),
                 "",
                 switch(
                     "menu-bar",
@@ -680,8 +680,8 @@ fn appearance(
                 .gap(px(12.0))
                 .child(dock_cards)
                 .child(well_row(
-                    "Compact dock",
-                    "Only zoom, find and the ⋯ menu.",
+                    crate::i18n::tr("Compact dock"),
+                    crate::i18n::tr("Only zoom, find and the ⋯ menu."),
                     switch(
                         "dock-compact",
                         compact,
@@ -691,8 +691,8 @@ fn appearance(
                     st,
                 ))
                 .child(well_row(
-                    "Fade the dock while reading",
-                    "It comes back when you move the pointer or press a key.",
+                    crate::i18n::tr("Fade the dock while reading"),
+                    crate::i18n::tr("It comes back when you move the pointer or press a key."),
                     switch(
                         "dock-fade",
                         fade,
@@ -717,8 +717,8 @@ fn appearance(
                 .flex_col()
                 .gap(px(12.0))
                 .child(well_row(
-                    "Animations",
-                    "Menus, dialogs, panels and lists fade and slide in and out.",
+                    crate::i18n::tr("Animations"),
+                    crate::i18n::tr("Menus, dialogs, panels and lists fade and slide in and out."),
                     switch(
                         "animations",
                         on,
@@ -728,8 +728,8 @@ fn appearance(
                     st,
                 ))
                 .child(well_row(
-                    "Flat surfaces",
-                    "Shadows become hairlines: less to draw, a quieter look.",
+                    crate::i18n::tr("Flat surfaces"),
+                    crate::i18n::tr("Shadows become hairlines: less to draw, a quieter look."),
                     switch("flat", flat, st, change(ws, move |s| s.ultra = !flat)),
                     st,
                 )),
@@ -818,8 +818,8 @@ fn reading(ws: &WeakEntity<Workspace>, st: &Style) -> AnyElement {
             "Scroll bar",
             Some("Along the right edge of the pages: drag it, or click beside the thumb to jump there."),
             well_row(
-                "Show the scroll bar",
-                "While scrolling: it appears as the pages move and fades out when they stop.",
+                crate::i18n::tr("Show the scroll bar"),
+                crate::i18n::tr("While scrolling: it appears as the pages move and fades out when they stop."),
                 div()
                     .id("scroll-bar")
                     .child(segmented(
@@ -855,7 +855,7 @@ fn reading(ws: &WeakEntity<Workspace>, st: &Style) -> AnyElement {
                 .flex_col()
                 .gap(px(12.0))
                 .child(well_row(
-                    "Glide when scrolling",
+                    crate::i18n::tr("Glide when scrolling"),
                     "",
                     switch(
                         "smooth-scroll",
@@ -866,8 +866,8 @@ fn reading(ws: &WeakEntity<Workspace>, st: &Style) -> AnyElement {
                     st,
                 ))
                 .child(well_row(
-                    "Glide at 60 frames a second",
-                    "Uses about a third of the CPU while scrolling on 120 to 165 Hz screens, a little less smooth. Off, the glide follows the screen's refresh rate.",
+                    crate::i18n::tr("Glide at 60 frames a second"),
+                    crate::i18n::tr("Uses about a third of the CPU while scrolling on 120 to 165 Hz screens, a little less smooth. Off, the glide follows the screen's refresh rate."),
                     switch(
                         "scroll-60hz",
                         st.scroll_60hz,
@@ -926,7 +926,7 @@ fn reading(ws: &WeakEntity<Workspace>, st: &Style) -> AnyElement {
             "Comics",
             Some("For manga and other comics read from right to left: the left arrow key goes to the next page, and two pages side by side start from the right."),
             well_row(
-                "Read comics right to left",
+                crate::i18n::tr("Read comics right to left"),
                 "",
                 switch(
                     "comic-rtl",
@@ -942,7 +942,7 @@ fn reading(ws: &WeakEntity<Workspace>, st: &Style) -> AnyElement {
             "At the end of a book",
             Some("Going on past the last page (N, the arrow keys, Space or Page Down) offers the next file in the same folder, in name order. Go on once more to open it in the same tab."),
             well_row(
-                "Go on to the next book",
+                crate::i18n::tr("Go on to the next book"),
                 "",
                 switch(
                     "next-book",
@@ -958,7 +958,7 @@ fn reading(ws: &WeakEntity<Workspace>, st: &Style) -> AnyElement {
             "Page numbers",
             Some("Many books number their front matter i, ii, iii and start 1 at the first chapter. With this on, Kitab shows those labels in the page box, the status bar and the contents list, and Go to page takes them (\"iv\" or a plain number)."),
             well_row(
-                "Use the document's own page labels",
+                crate::i18n::tr("Use the document's own page labels"),
                 "",
                 switch(
                     "page-labels",
@@ -1064,7 +1064,7 @@ fn reading(ws: &WeakEntity<Workspace>, st: &Style) -> AnyElement {
             "Drawing and markup",
             Some("Pen, highlighter, lines, arrows and shapes on PDFs, comics and XPS (Ctrl+Shift+D). In a PDF, Ctrl+S saves them into the file."),
             well_row(
-                "Show the markup tools",
+                crate::i18n::tr("Show the markup tools"),
                 "",
                 switch("markup-tools", st.markup, st, change(ws, |s: &mut Style| s.markup = !s.markup)),
                 st,
@@ -1075,7 +1075,7 @@ fn reading(ws: &WeakEntity<Workspace>, st: &Style) -> AnyElement {
             "Link previews",
             Some("Hold Ctrl (Cmd on a Mac) and point at a link to another place in a PDF, or Ctrl+click or right-click it, such as a reference, a figure or a table, to see that part of the page in a small card, with Go there. Off: a click always follows the link, and right-click shows the page menu."),
             well_row(
-                "Preview where links go",
+                crate::i18n::tr("Preview where links go"),
                 "",
                 switch(
                     "link-preview",
@@ -1106,7 +1106,7 @@ fn reading(ws: &WeakEntity<Workspace>, st: &Style) -> AnyElement {
 fn lookup_rows(ws: &WeakEntity<Workspace>, st: &Style) -> AnyElement {
     use crate::lookup::Site;
     let mut col = div().flex().flex_col().gap(px(8.0)).child(well_row(
-        "Look up in the right-click menu",
+        crate::i18n::tr("Look up in the right-click menu"),
         "",
         switch(
             "lookup-on",
@@ -1120,8 +1120,8 @@ fn lookup_rows(ws: &WeakEntity<Workspace>, st: &Style) -> AnyElement {
         return col.into_any_element();
     }
     col = col.child(well_row(
-        "Show Wikipedia and Wiktionary inside Kitab",
-        "A card beside the page, without opening the browser. Kitab asks Wikipedia or Wiktionary for the selected text when you choose it. Off: they open in the browser like the others.",
+        crate::i18n::tr("Show Wikipedia and Wiktionary inside Kitab"),
+        crate::i18n::tr("A card beside the page, without opening the browser. Kitab asks Wikipedia or Wiktionary for the selected text when you choose it. Off: they open in the browser like the others."),
         switch(
             "lookup-in-kitab",
             st.lookup_in_kitab,
@@ -1186,8 +1186,8 @@ fn lookup_rows(ws: &WeakEntity<Workspace>, st: &Style) -> AnyElement {
         })
         .into_any_element();
     col.child(well_row(
-        "Language",
-        "Wikipedia and Wiktionary in this language, and translations into it.",
+        crate::i18n::tr("Language"),
+        crate::i18n::tr("Wikipedia and Wiktionary in this language, and translations into it."),
         picker,
         st,
     ))
@@ -1337,7 +1337,7 @@ fn code_font_row(ws: &WeakEntity<Workspace>, st: &Style) -> AnyElement {
             let _ = ws.update(cx, |ws, cx| ws.code_font_menu(at, window, cx));
         },
     );
-    well_row("Font", "", pick, st)
+    well_row(crate::i18n::tr("Font"), "", pick, st)
 }
 
 /// The font text and data files are edited in: the code font until chosen.
@@ -1357,7 +1357,7 @@ fn text_font_row(ws: &WeakEntity<Workspace>, st: &Style) -> AnyElement {
             let _ = ws.update(cx, |ws, cx| ws.text_font_menu(at, window, cx));
         },
     );
-    well_row("Font", "", pick, st)
+    well_row(crate::i18n::tr("Font"), "", pick, st)
 }
 
 /// Markdown typeface › Other font: any font on the computer. Shown in that
@@ -1433,7 +1433,7 @@ fn system_theme_rows(ws: &WeakEntity<Workspace>, st: &Style, themes: &[Theme]) -
         })
     };
     let mut col = div().flex().flex_col().gap(px(8.0)).child(well_row(
-        "Match the system's light or dark mode",
+        crate::i18n::tr("Match the system's light or dark mode"),
         "",
         switch("system-theme", st.system_theme, st, toggle),
         st,
@@ -1766,8 +1766,8 @@ fn home_section(ws: &WeakEntity<Workspace>, st: &Style) -> AnyElement {
         .flex_col()
         .gap(px(8.0))
         .child(well_row(
-            "Reading stats",
-            "Time read today and this week, and your streak.",
+            crate::i18n::tr("Reading stats"),
+            crate::i18n::tr("Time read today and this week, and your streak."),
             switch(
                 "home-stats",
                 st.home_stats,
@@ -1778,7 +1778,7 @@ fn home_section(ws: &WeakEntity<Workspace>, st: &Style) -> AnyElement {
         ))
         .child(well_row(
             "Continue reading",
-            "Up to three books you're partway through, on Recent.",
+            crate::i18n::tr("Up to three books you're partway through, on Recent."),
             switch(
                 "home-continue",
                 st.home_continue,
@@ -1839,14 +1839,14 @@ fn home_section(ws: &WeakEntity<Workspace>, st: &Style) -> AnyElement {
                 .flex_col()
                 .gap(px(8.0))
                 .child(well_row(
-                    "Cover size",
-                    "How big the books are in the Covers layout.",
+                    crate::i18n::tr("Cover size"),
+                    crate::i18n::tr("How big the books are in the Covers layout."),
                     size_row,
                     st,
                 ))
                 .child(well_row(
-                    "Reading progress",
-                    "A bar under each book showing how far you've read, in Covers and List. Continue reading keeps its own.",
+                    crate::i18n::tr("Reading progress"),
+                    crate::i18n::tr("A bar under each book showing how far you've read, in Covers and List. Continue reading keeps its own."),
                     switch(
                         "home-progress",
                         st.home_progress,
@@ -1856,8 +1856,8 @@ fn home_section(ws: &WeakEntity<Workspace>, st: &Style) -> AnyElement {
                     st,
                 ))
                 .child(well_row(
-                    "Show file names",
-                    "Name each book by its file name instead of the title inside it, in Covers and List.",
+                    crate::i18n::tr("Show file names"),
+                    crate::i18n::tr("Name each book by its file name instead of the title inside it, in Covers and List."),
                     switch(
                         "home-file-names",
                         st.home_file_names,
@@ -2120,9 +2120,24 @@ fn book_rows(ws: &WeakEntity<Workspace>, st: &Style) -> AnyElement {
         .flex()
         .flex_col()
         .gap(px(8.0))
-        .child(well_row("Typeface", "", segmented(faces, st), st))
-        .child(well_row("Line spacing", "", segmented(lines, st), st))
-        .child(well_row("Margins", "", segmented(margins, st), st))
+        .child(well_row(
+            crate::i18n::tr("Typeface"),
+            "",
+            segmented(faces, st),
+            st,
+        ))
+        .child(well_row(
+            crate::i18n::tr("Line spacing"),
+            "",
+            segmented(lines, st),
+            st,
+        ))
+        .child(well_row(
+            crate::i18n::tr("Margins"),
+            "",
+            segmented(margins, st),
+            st,
+        ))
         .into_any_element()
 }
 
@@ -2192,7 +2207,7 @@ fn read_aloud_rows(ws: &WeakEntity<Workspace>, st: &Style) -> AnyElement {
     };
     let preview = {
         let settings = ra.clone();
-        button("read-aloud-preview", "Preview".into())
+        button("read-aloud-preview", crate::i18n::tr("Preview").into())
             .on_click(move |_, _, _| crate::reader::preview_voice(&settings))
     };
     div()
@@ -2200,7 +2215,7 @@ fn read_aloud_rows(ws: &WeakEntity<Workspace>, st: &Style) -> AnyElement {
         .flex_col()
         .gap(px(8.0))
         .child(well_row(
-            "Voice",
+            crate::i18n::tr("Voice"),
             "",
             div()
                 .flex()
@@ -2211,7 +2226,7 @@ fn read_aloud_rows(ws: &WeakEntity<Workspace>, st: &Style) -> AnyElement {
             st,
         ))
         .child(well_row(
-            "Speed",
+            crate::i18n::tr("Speed"),
             "",
             div()
                 .id("read-aloud-speed")
@@ -2220,7 +2235,7 @@ fn read_aloud_rows(ws: &WeakEntity<Workspace>, st: &Style) -> AnyElement {
             st,
         ))
         .child(well_row(
-            "Tone",
+            crate::i18n::tr("Tone"),
             "",
             div()
                 .id("read-aloud-tone")
@@ -2807,7 +2822,7 @@ fn custom_picker(
         .cursor_text()
         .text_size(st.px(|m| m.ui_text))
         .text_color(st.c(|c| c.text))
-        .tip("Type a hex colour")
+        .tip(crate::i18n::tr("Type a hex colour"))
         .child(shown)
         .when(editing, |d| {
             d.child(

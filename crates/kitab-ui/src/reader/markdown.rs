@@ -436,7 +436,7 @@ impl Reader {
                 .flex()
                 .justify_center()
                 .text_color(st.c(|c| c.faint))
-                .child("This file is empty.")
+                .child(crate::i18n::tr("This file is empty."))
                 .into_any_element();
         };
         // Diagrams in this block are asked for before it draws; an expanded
@@ -1347,7 +1347,7 @@ fn mermaid_el(d: &Draw, src: &str, cx: &mut Context<Reader>) -> AnyElement {
                     .bottom(px(10.0))
                     .text_size(px(11.5))
                     .text_color(st.c(|c| c.faint))
-                    .child("Drag to move"),
+                    .child(crate::i18n::tr("Drag to move")),
             ),
         )
         .into_any_element()
@@ -1566,7 +1566,9 @@ fn table_el(
             .cursor(gpui::CursorStyle::ResizeColumn)
             .when(held, |e| e.bg(accent.opacity(0.6)))
             .when(!held, |e| e.hover(|h| h.bg(accent.opacity(0.35))))
-            .tip("Drag to resize the column. Double-click for the automatic widths")
+            .tip(crate::i18n::tr(
+                "Drag to resize the column. Double-click for the automatic widths",
+            ))
             .on_mouse_down(
                 gpui::MouseButton::Left,
                 cx.listener(move |r, e: &gpui::MouseDownEvent, _, cx| {
@@ -1899,13 +1901,13 @@ fn image_el(d: &Draw, src: &str, alt: &str, size: (Option<f32>, Option<f32>)) ->
                         .flex_none()
                         .text_color(st.c(|c| c.accent))
                         .cursor_pointer()
-                        .child("Open")
+                        .child(crate::i18n::tr("Open"))
                         .on_mouse_down(gpui::MouseButton::Left, move |_, _, cx: &mut App| {
                             cx.open_with_system(&path)
                         }),
                 )
             })
-            .when(!exists, |el| el.child("(not found)"))
+            .when(!exists, |el| el.child(crate::i18n::tr("(not found)")))
             .into_any_element();
     }
     if is_file(&path) {

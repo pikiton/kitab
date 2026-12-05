@@ -171,6 +171,8 @@ impl Workspace {
         }
         if !self.tools.preview {
             self.tools.preview_tabs.clear();
+            self.tools.preview_history.clear();
+            self.tools.preview_history_pos = 0;
         }
         self.tools.preview = true;
         self.tools.preview_collapsed = false;
@@ -178,6 +180,7 @@ impl Workspace {
         if !self.tools.preview_tabs.contains(&reader) {
             self.tools.preview_tabs.push(reader.clone());
         }
+        self.record_preview(&reader);
         self.tools.split = Some(reader.clone());
         if let Some(fragment) = fragment {
             reader.update(cx, |r, cx| r.show_fragment(fragment, cx));
@@ -186,8 +189,24 @@ impl Workspace {
         cx.notify();
     }
 
+    /// Record a visit, keeping the forward history only until another link is chosen.
+    fn record_preview(&mut self, reader: &Entity<Reader>) {
+        let history = &mut self.tools.preview_history;
+        let position = &mut self.tools.preview_history_pos;
+        if history.get(*position) == Some(reader) {
+            return;
+        }
+        history.truncate(position.saturating_add(1));
+        history.push(reader.clone());
+        if history.len() > 64 {
+            history.remove(0);
+        }
+        *position = history.len() - 1;
+    }
+
     fn select_preview(&mut self, reader: Entity<Reader>, cx: &mut Context<Self>) {
         if self.tabs.contains(&reader) && self.active_reader() != Some(&reader) {
+            self.record_preview(&reader);
             self.tools.split = Some(reader);
             self.watch_active(cx);
             cx.notify();
@@ -195,21 +214,27 @@ impl Workspace {
     }
 
     fn step_preview(&mut self, forward: bool, cx: &mut Context<Self>) {
-        let Some(current) = self
-            .tools
-            .preview_tabs
-            .iter()
-            .position(|t| Some(t) == self.tools.split.as_ref())
-        else {
-            return;
-        };
-        let next = if forward {
-            current.checked_add(1)
-        } else {
-            current.checked_sub(1)
-        };
-        if let Some(reader) = next.and_then(|i| self.tools.preview_tabs.get(i)).cloned() {
-            self.select_preview(reader, cx);
+        let mut cursor = self.tools.preview_history_pos;
+        loop {
+            let next = if forward {
+                cursor.checked_add(1)
+            } else {
+                cursor.checked_sub(1)
+            };
+            let Some(next) = next else {
+                return;
+            };
+            let Some(reader) = self.tools.preview_history.get(next).cloned() else {
+                return;
+            };
+            cursor = next;
+            if self.tabs.contains(&reader) && self.active_reader() != Some(&reader) {
+                self.tools.preview_history_pos = next;
+                self.tools.split = Some(reader);
+                self.watch_active(cx);
+                cx.notify();
+                return;
+            }
         }
     }
 
@@ -230,13 +255,61 @@ impl Workspace {
         } else {
             st.preview_width.min(win_w * 0.66)
         };
-        let title = self
+        let doc = reader.read(cx);
+        let source = self
             .tools
             .preview_artifacts
-            .get(&reader.read(cx).path)
-            .and_then(|a| a.original.file_name())
+            .get(&doc.path)
+            .map(|a| &a.original)
+            .unwrap_or(&doc.path);
+        let title = source
+            .file_name()
             .map(|n| gpui::SharedString::from(n.to_string_lossy().into_owned()))
-            .unwrap_or_else(|| reader.read(cx).title());
+            .unwrap_or_else(|| doc.title());
+        let sheets: Vec<_> = if matches!(handler(source), Handler::Spreadsheet) {
+            doc.outline()
+                .iter()
+                .filter_map(|item| Some((item.title.clone(), item.page?)))
+                .collect()
+        } else {
+            Vec::new()
+        };
+        let current_page = doc.current_page();
+        let sheet_row = (!sheets.is_empty()).then(|| {
+            div()
+                .id("preview-sheets")
+                .flex()
+                .items_center()
+                .gap(px(4.0))
+                .overflow_x_scroll()
+                .child(
+                    div()
+                        .flex_none()
+                        .text_size(px(11.0))
+                        .text_color(st.c(|c| c.muted))
+                        .child(tr("Sheets")),
+                )
+                .children(sheets.into_iter().enumerate().map(|(i, (name, page))| {
+                    let reader = reader.clone();
+                    div()
+                        .id(("preview-sheet", i))
+                        .flex_none()
+                        .px(px(8.0))
+                        .py(px(5.0))
+                        .rounded(px(5.0))
+                        .max_w(px(174.0))
+                        .truncate()
+                        .text_size(px(12.0))
+                        .cursor_pointer()
+                        .when(page as usize == current_page, |d| {
+                            d.bg(st.selected_bg()).text_color(st.c(|c| c.accent))
+                        })
+                        .hover(|d| d.bg(st.hover_bg()))
+                        .child(name)
+                        .on_click(move |_, _, cx| reader.update(cx, |r, cx| r.jump_to(page, cx)))
+                }))
+                .into_any_element()
+        });
         let activate = reader.clone();
         let controls = div()
             .flex()
@@ -375,7 +448,8 @@ impl Workspace {
                             .border_b_1()
                             .border_color(st.c(|c| c.line))
                             .child(controls)
-                            .child(tabs),
+                            .child(tabs)
+                            .children(sheet_row),
                     )
                     .child(div().flex_1().min_h_0().min_w_0().child(reader))
                     .into_any_element()

@@ -26,6 +26,16 @@ A **[t21 dev](https://github.com/t21dev)** project, by **[TriptoAfsin](https://g
 
 ---
 
+## Изменения в форке pikiton
+
+Русский выбирается в **Настройки → Внешний вид → Язык**. Режим «Системный» использует язык ОС.
+
+Щёлкните правой кнопкой мыши по ссылке на локальный файл в Markdown или PDF и выберите **Открыть в правой панели**. Панель позволяет менять ширину, переходить между документами, открывать их во вкладке и использовать собственные прокрутку и масштаб.
+
+Для DOC/DOCX, XLS/XLSX, ODT, ODS, RTF, HTML и SVG требуется установленный LibreOffice (на Windows ищется в Program Files, на остальных системах используется `soffice` из PATH). Предпросмотр создаётся из временной PDF-копии; исходные документы сохраняются. Листы электронной таблицы отображаются как страницы с навигацией по названиям листов. Растровые изображения преобразуются встроенным движком Kitab.
+
+Эта модификация проверяет обновления в [pikiton/kitab](https://github.com/pikiton/kitab). Ниже приведена документация оригинального проекта.
+
 ## Download
 
 **Windows:** the easiest way is the [Microsoft Store](https://apps.microsoft.com/detail/9P530F6TRMQ1). The Store build is signed, sets up file types and Explorer thumbnails, and updates itself.

@@ -380,7 +380,7 @@ impl Reader {
                     // Or let them go: asks first, the file stays as it is.
                     .child(
                         dock_button("dock-discard", "close", false, st)
-                            .tip("Discard unsaved changes")
+                            .tip(crate::i18n::tr("Discard unsaved changes"))
                             .when(saving, |b| b.opacity(0.5))
                             .on_click(cx.listener(move |_, _, window, cx| {
                                 let answer = window.prompt(
@@ -406,7 +406,7 @@ impl Reader {
             if self.is_markdown() {
                 g = g.child(
                     dock_button("dock-md-type", "typography", false, st)
-                        .tip("Typography: font and size")
+                        .tip(crate::i18n::tr("Typography: font and size"))
                         .on_click(cx.listener(|_, e: &gpui::ClickEvent, _, cx| {
                             cx.emit(ReaderEvent::TypeMenu(e.position()))
                         })),
@@ -417,7 +417,7 @@ impl Reader {
         // Tuck the dock into a handle at its edge: always its last button.
         dock = dock.child(
             dock_button("dock-hide", toward_edge(at), false, st)
-                .tip("Hide the dock  Ctrl+.")
+                .tip(crate::i18n::tr("Hide the dock  Ctrl+."))
                 .on_click(cx.listener(|_, _, _, cx| cx.emit(ReaderEvent::ToggleDock))),
         );
 

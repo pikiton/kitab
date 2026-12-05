@@ -76,7 +76,7 @@ impl Workspace {
                         .px(px(6.0))
                         .text_size(st.px(|m| m.ui_text))
                         .text_color(st.c(|c| c.faint))
-                        .child("This document has no signatures."),
+                        .child(crate::i18n::tr("This document has no signatures.")),
                 )
                 .into_any_element();
         }
