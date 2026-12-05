@@ -277,6 +277,10 @@ impl Reader {
                                 window.focus(&r.focus);
                                 r.close_note(cx);
                                 r.preview_link(&link, ix, e.position, window.scale_factor(), cx);
+                            } else if let LinkTarget::Uri(uri) = &link.target
+                                && let Some(target) = r.local_link(uri)
+                            {
+                                r.set_menu_target(target);
                             }
                         }),
                     )

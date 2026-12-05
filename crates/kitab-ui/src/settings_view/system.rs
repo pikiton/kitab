@@ -1064,7 +1064,7 @@ pub(super) fn about(ws: &WeakEntity<Workspace>, info: &SystemInfo, st: &Style) -
                         .pt(px(4.0))
                         .text_size(px(12.5))
                         .text_color(st.c(|c| c.muted))
-                        .child("Your library has a fast lane now. Rust underneath, a calm page on top. Free software by t21."),
+                        .child(crate::i18n::tr("Your library has a fast lane now. Rust underneath, a calm page on top. Free software by t21.")),
                 ),
         )
         .when_some(kitab_os::update::managed_by(), |d, by| {

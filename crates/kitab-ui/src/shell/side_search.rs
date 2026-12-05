@@ -22,12 +22,10 @@ pub(super) struct SideSearch {
     _sub: Option<Subscription>,
 }
 
-const PLACEHOLDER: &str = "Search this list";
-
 impl SideSearch {
     pub fn new(cx: &mut gpui::App) -> Self {
         Self {
-            field: cx.new(|cx| TextField::new("", false, PLACEHOLDER, cx)),
+            field: cx.new(|cx| TextField::new("", false, crate::i18n::tr("Search this list"), cx)),
             query: String::new(),
             _sub: None,
         }
@@ -53,7 +51,8 @@ impl Workspace {
 
     /// Esc in the field: empty it (a fresh field, wired again).
     pub(super) fn clear_side_search(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.side_search.field = cx.new(|cx| TextField::new("", false, PLACEHOLDER, cx));
+        self.side_search.field =
+            cx.new(|cx| TextField::new("", false, crate::i18n::tr("Search this list"), cx));
         self.side_search.query.clear();
         self.start_side_search(window, cx);
         cx.notify();

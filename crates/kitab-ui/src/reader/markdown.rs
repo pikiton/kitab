@@ -352,6 +352,35 @@ impl Reader {
         }
     }
 
+    /// Resolve the document portion of a local link without invoking an OS handler.
+    /// Fragments are kept for the destination reader, including Unicode anchors.
+    pub(super) fn local_link(&self, target: &str) -> Option<super::MenuTarget> {
+        let (path, fragment) = target
+            .split_once('#')
+            .map_or((target, None), |(p, f)| (p, Some(f)));
+        if path.is_empty() || path.starts_with("fn:") {
+            return None;
+        }
+        let decoded = percent_encoding::percent_decode_str(path)
+            .decode_utf8()
+            .ok()?;
+        let raw = Path::new(decoded.as_ref());
+        let resolved = if raw.is_absolute() {
+            raw.to_path_buf()
+        } else if let Ok(uri) = url::Url::parse(path) {
+            if uri.scheme() != "file" {
+                return None;
+            }
+            uri.to_file_path().ok()?
+        } else {
+            self.path.parent()?.join(raw)
+        };
+        let fragment = fragment
+            .and_then(|f| percent_encoding::percent_decode_str(f).decode_utf8().ok())
+            .map(|f| f.into_owned());
+        Some(super::MenuTarget::DocumentLink(resolved, fragment))
+    }
+
     /// Follow a link in a Markdown document.
     fn md_follow(&mut self, target: &str, cx: &mut Context<Self>) {
         let Some(md) = self.md.as_ref() else { return };
@@ -2080,7 +2109,23 @@ fn text_el(d: &Draw, inlines: &[Inline], base: Base, _cx: &mut Context<Reader>) 
     let ranges: Vec<Range<usize>> = links.iter().map(|(r, _)| r.clone()).collect();
     let targets: Vec<String> = links.into_iter().map(|(_, t)| t).collect();
     let reader = d.reader.clone();
+    let menu_reader = reader.clone();
+    let menu_targets = targets.clone();
+    let menu_ranges = ranges.clone();
+    let layout = styled.layout().clone();
     container
+        .on_mouse_down(gpui::MouseButton::Right, move |e, _, cx: &mut App| {
+            let Ok(index) = layout.index_for_position(e.position) else {
+                return;
+            };
+            if let Some(i) = menu_ranges.iter().position(|range| range.contains(&index)) {
+                let _ = menu_reader.update(cx, |r, _| {
+                    if let Some(target) = r.local_link(&menu_targets[i]) {
+                        r.set_menu_target(target);
+                    }
+                });
+            }
+        })
         .child(InteractiveText::new(d.id("md-text"), styled).on_click(
             ranges,
             move |i, _, cx: &mut App| {
@@ -2151,7 +2196,7 @@ impl Reader {
                         .text_color(st.c(|c| c.text))
                         .cursor_pointer()
                         .hover(|b| b.bg(st.raised_hover()))
-                        .tip("Edit this file  Ctrl+E")
+                        .tip(crate::i18n::tr("Edit this file  Ctrl+E"))
                         .on_click(cx.listener(|r, _, window, cx| r.toggle_edit(window, cx)))
                         .child(
                             svg()
@@ -2159,7 +2204,7 @@ impl Reader {
                                 .size(px(14.0))
                                 .text_color(st.c(|c| c.accent)),
                         )
-                        .child("Edit"),
+                        .child(crate::i18n::tr("Edit")),
                 )
                 .into_any_element(),
         )

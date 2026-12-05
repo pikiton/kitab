@@ -211,6 +211,8 @@ pub(crate) enum MenuTarget {
     },
     /// A local image file.
     Image(std::path::PathBuf),
+    /// A link to another local document, with an optional page or section.
+    DocumentLink(std::path::PathBuf, Option<String>),
 }
 
 /// The diagram at `view`, clipped by its frame, which reports where it was

@@ -29,6 +29,7 @@ pub struct Style {
     /// Minimal mode is on (F11). For this session only; not saved.
     pub minimal: bool,
     pub sidebar_open: bool,
+    pub preview_width: f32,
     pub dock_compact: bool,
     pub code_theme: kitab_theme::CodeTheme,
     /// Text size of books in points.
@@ -208,6 +209,7 @@ impl Style {
             minimal_hides: s.minimal,
             minimal: false,
             sidebar_open: s.sidebar,
+            preview_width: s.preview_width,
             dock_compact: s.dock_compact,
             code_theme: s.code_theme,
             book_text: s.book_text,
@@ -327,6 +329,7 @@ impl Style {
             tabs: self.tabs,
             minimal: self.minimal_hides,
             sidebar: self.sidebar_open,
+            preview_width: self.preview_width,
             flat: self.ultra,
             dock_compact: self.dock_compact,
             code_theme: self.code_theme,

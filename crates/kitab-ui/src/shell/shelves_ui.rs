@@ -269,28 +269,34 @@ impl Workspace {
 
     fn shelf_name(&self, kind: ShelfKind) -> String {
         match kind {
-            ShelfKind::Recent => "Recent".into(),
-            ShelfKind::All => "All documents".into(),
-            ShelfKind::Favourites => "Favourites".into(),
-            ShelfKind::InProgress => "In progress".into(),
-            ShelfKind::Finished => "Finished".into(),
+            ShelfKind::Recent => crate::i18n::tr("Recent").into(),
+            ShelfKind::All => crate::i18n::tr("All documents").into(),
+            ShelfKind::Favourites => crate::i18n::tr("Favourites").into(),
+            ShelfKind::InProgress => crate::i18n::tr("In progress").into(),
+            ShelfKind::Finished => crate::i18n::tr("Finished").into(),
             ShelfKind::Collection(id) => self
                 .shelves
                 .collections
                 .iter()
                 .find(|c| c.id == id)
-                .map_or_else(|| "Collection".into(), |c| c.name.clone()),
+                .map_or_else(|| crate::i18n::tr("Collection").into(), |c| c.name.clone()),
         }
     }
 
     /// The chips under Home's header.
     pub(super) fn shelf_chips(&mut self, st: &Style, cx: &mut Context<Self>) -> AnyElement {
         let mut kinds = vec![
-            (ShelfKind::Recent, "Recent".to_string()),
-            (ShelfKind::All, "All".to_string()),
-            (ShelfKind::Favourites, "Favourites".to_string()),
-            (ShelfKind::InProgress, "In progress".to_string()),
-            (ShelfKind::Finished, "Finished".to_string()),
+            (ShelfKind::Recent, crate::i18n::tr("Recent").to_string()),
+            (ShelfKind::All, crate::i18n::tr("All").to_string()),
+            (
+                ShelfKind::Favourites,
+                crate::i18n::tr("Favourites").to_string(),
+            ),
+            (
+                ShelfKind::InProgress,
+                crate::i18n::tr("In progress").to_string(),
+            ),
+            (ShelfKind::Finished, crate::i18n::tr("Finished").to_string()),
         ];
         kinds.extend(self.shelves.collections.iter().map(|c| {
             (
@@ -368,7 +374,7 @@ impl Workspace {
                 .on_click(
                     cx.listener(|ws, _, window, cx| ws.name_collection(None, None, window, cx)),
                 )
-                .child("+ Collection"),
+                .child(crate::i18n::tr("+ Collection")),
         );
         row = row.child(
             div()
@@ -384,7 +390,7 @@ impl Workspace {
                 .hover(|d| d.bg(st.hover_bg()).text_color(st.c(|c| c.text)))
                 .tip("A new collection with every document in a folder, kept in step with it")
                 .on_click(cx.listener(|ws, _, _, cx| ws.collect_folder(None, cx)))
-                .child("+ From folder"),
+                .child(crate::i18n::tr("+ From folder")),
         );
         if self.shelves.collections.iter().any(|c| c.synced) {
             let syncing = self.shelves.syncing;

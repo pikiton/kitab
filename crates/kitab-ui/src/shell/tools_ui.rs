@@ -54,6 +54,13 @@ pub(super) struct ToolsState {
     pub dialog_focus: FocusHandle,
     /// The tab shown beside the active one.
     pub split: Option<Entity<Reader>>,
+    pub preview: bool,
+    pub preview_tabs: Vec<Entity<Reader>>,
+    pub preview_collapsed: bool,
+    pub preview_expanded: bool,
+    pub preview_drag: bool,
+    pub preview_request: u64,
+    pub preview_artifacts: std::collections::HashMap<PathBuf, super::right_preview::Artifact>,
 }
 
 impl ToolsState {
@@ -68,6 +75,13 @@ impl ToolsState {
             diagram: None,
             dialog_focus: cx.focus_handle(),
             split: None,
+            preview: false,
+            preview_tabs: Vec::new(),
+            preview_collapsed: false,
+            preview_expanded: false,
+            preview_drag: false,
+            preview_request: 0,
+            preview_artifacts: Default::default(),
         }
     }
 }
@@ -1180,13 +1194,20 @@ impl Workspace {
     /// Show `reader` beside the active tab.
     pub(super) fn split_with(&mut self, reader: Entity<Reader>, cx: &mut Context<Self>) {
         if self.active_reader() != Some(&reader) {
+            self.tools.preview = false;
             self.tools.split = Some(reader);
+            self.watch_active(cx);
             cx.notify();
         }
     }
 
     pub(super) fn close_split(&mut self, cx: &mut Context<Self>) {
         if self.tools.split.take().is_some() {
+            self.tools.preview = false;
+            self.tools.preview_tabs.clear();
+            self.tools.preview_drag = false;
+            self.tools.preview_request += 1;
+            self.watch_active(cx);
             cx.notify();
         }
     }

@@ -228,7 +228,7 @@ pub fn panel(
                     .text_size(px(15.0))
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(st.c(|c| c.text))
-                    .child("Settings"),
+                    .child(crate::i18n::tr("Settings")),
             )
             // Search: type to list the matching settings.
             .children(search.map(|field| {

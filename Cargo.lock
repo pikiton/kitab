@@ -3689,12 +3689,15 @@ dependencies = [
  "log",
  "lyon_tessellation",
  "mermaid-svg",
+ "percent-encoding",
  "raw-window-handle",
  "resvg",
  "serde",
  "serde_json",
  "smol",
  "sys-locale",
+ "tempfile",
+ "url",
 ]
 
 [[package]]

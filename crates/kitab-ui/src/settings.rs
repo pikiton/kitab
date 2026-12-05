@@ -746,6 +746,8 @@ pub struct Settings {
     pub minimal: MinimalHides,
     /// The sidebar (contents, and tabs when they live there) was open last time.
     pub sidebar: bool,
+    /// Width of the right document preview.
+    pub preview_width: f32,
     /// Flat surfaces: shadows reduced to hairline rings (less to draw).
     pub flat: bool,
     /// The dock keeps only zoom, find and ⋯.
@@ -945,6 +947,7 @@ impl Default for Settings {
             tabs: TabsAt::default(),
             minimal: MinimalHides::default(),
             sidebar: true,
+            preview_width: 480.0,
             flat: false,
             dock_compact: false,
             code_theme: CodeTheme::Kitab,
@@ -1024,6 +1027,7 @@ struct File {
     tabs: TabsAt,
     minimal: MinimalHides,
     sidebar_open: bool,
+    preview_width: f32,
     flat: bool,
     dock_compact: bool,
     /// A `CodeTheme` id ("kitab", "github", …).
@@ -1186,6 +1190,7 @@ impl From<Settings> for File {
             tabs: s.tabs,
             minimal: s.minimal,
             sidebar_open: s.sidebar,
+            preview_width: s.preview_width,
             flat: s.flat,
             dock_compact: s.dock_compact,
             code_colours: s.code_theme.id().to_string(),
@@ -1276,6 +1281,7 @@ impl Settings {
             tabs: f.tabs,
             minimal: f.minimal,
             sidebar: f.sidebar_open,
+            preview_width: f.preview_width.clamp(220.0, 1600.0),
             flat: f.flat,
             dock_compact: f.dock_compact,
             // A palette Kitab doesn't know falls back to the theme's colours.
@@ -1424,6 +1430,7 @@ mod tests {
                 page_navigator: false,
             },
             sidebar: false,
+            preview_width: 600.0,
             flat: true,
             dock_compact: true,
             code_theme: CodeTheme::Dracula,

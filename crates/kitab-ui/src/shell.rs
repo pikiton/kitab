@@ -42,6 +42,7 @@ mod palette_ui;
 mod password_ui;
 mod print_ui;
 mod recovery_ui;
+mod right_preview;
 mod save_diagram;
 mod save_page;
 mod shelves_ui;
@@ -285,7 +286,7 @@ pub enum SidePane {
 impl SidePane {
     fn label(self) -> &'static str {
         match self {
-            SidePane::Contents => "Contents",
+            SidePane::Contents => crate::i18n::tr("Contents"),
             SidePane::Pages => "Pages",
             SidePane::Marks => "Marks",
             SidePane::Bookmarks => "Bookmarks",
@@ -794,6 +795,7 @@ impl Workspace {
         self.tabs
             .iter()
             .enumerate()
+            .filter(|(_, t)| !self.tools.preview_artifacts.contains_key(&t.read(cx).path))
             .map(|(i, t)| SessionTab {
                 path: t.read(cx).path.clone(),
                 active: self.active == Some(i),
@@ -811,6 +813,9 @@ impl Workspace {
             .iter()
             .filter_map(|t| {
                 let r = t.read(cx);
+                if self.tools.preview_artifacts.contains_key(&r.path) {
+                    return None;
+                }
                 Some((r.path.clone(), r.reading_state()?))
             })
             .collect();
@@ -839,7 +844,12 @@ impl Workspace {
             }
             return;
         }
-        let reader = open_reader(path, self.engine.clone(), self.library.clone(), window, cx);
+        let library: Arc<dyn Library> = if self.tools.preview_artifacts.contains_key(&path) {
+            Arc::new(crate::library::NoLibrary)
+        } else {
+            self.library.clone()
+        };
+        let reader = open_reader(path, self.engine.clone(), library, window, cx);
         self.subs.push(cx.subscribe_in(
             &reader,
             window,
@@ -965,7 +975,13 @@ impl Workspace {
         self.reveal_tab = true;
         if let Some(t) = self.tabs.get(ix).cloned() {
             if self.tools.split.as_ref() == Some(&t) {
-                self.tools.split = self.active_reader().cloned();
+                if self.tools.preview {
+                    self.tools.preview = false;
+                    self.tools.split = None;
+                    self.tools.preview_tabs.clear();
+                } else {
+                    self.tools.split = self.active_reader().cloned();
+                }
             }
             self.active = Some(ix);
             self.watch_active(cx);
@@ -2790,7 +2806,7 @@ impl Workspace {
                             .opacity(0.0)
                             .group_hover("bm-row", |s| s.opacity(1.0))
                             .hover(|d| d.bg(st.c(|c| c.raised)))
-                            .tip("Remove bookmark")
+                            .tip(crate::i18n::tr("Remove bookmark"))
                             .child(
                                 svg()
                                     .path(icon("close"))
@@ -3265,10 +3281,10 @@ impl Workspace {
                 )
                 .when(!narrow, |d| d.child(label))
         };
-        let open_button = button("open", "folder-open", "Open file…")
+        let open_button = button("open", "folder-open", crate::i18n::tr("Open file…"))
             .on_click(cx.listener(|ws, _, window, cx| ws.open_dialog(window, cx)));
-        let settings_button = button("home-settings", "settings", "Settings")
-            .tip("Settings  Ctrl+,")
+        let settings_button = button("home-settings", "settings", crate::i18n::tr("Settings"))
+            .tip(crate::i18n::tr("Settings  Ctrl+,"))
             .on_click(cx.listener(|ws, _, window, cx| ws.open_settings(window, cx)));
 
         if self.recent.is_empty() && self.shelves.library_size == 0 {
@@ -3291,7 +3307,7 @@ impl Workspace {
                         .text_size(px(22.0))
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_color(st.c(|c| c.text))
-                        .child("No books yet"),
+                        .child(crate::i18n::tr("No books yet")),
                 )
                 .child(
                     div()
@@ -3344,7 +3360,7 @@ impl Workspace {
                                     .text_size(px(22.0))
                                     .font_weight(FontWeight::SEMIBOLD)
                                     .text_color(st.c(|c| c.text))
-                                    .child("Home"),
+                                    .child(crate::i18n::tr("Home")),
                             )
                             .when(self.shelves.scanning, |d| {
                                 d.child(
@@ -4140,6 +4156,9 @@ impl Workspace {
                 // Split view: the other document beside this one; a click there
                 // makes it the active pane.
                 let side_pane = self.tools.split.clone().map(|side| {
+                    if self.tools.preview {
+                        return self.right_preview(side, &st, win_w, cx);
+                    }
                     div()
                         .flex()
                         .flex_1()
@@ -4152,6 +4171,7 @@ impl Workspace {
                             cx.listener(|ws, _, window, cx| ws.focus_split(window, cx)),
                         )
                         .child(side)
+                        .into_any_element()
                 });
                 let side = if show_sidebar {
                     let inner = self.sidebar_view(Some(&reader), &st, cx);
@@ -4307,7 +4327,14 @@ impl Workspace {
                     cx.notify();
                 }
             }))
-            .on_mouse_move(cx.listener(|ws, _: &gpui::MouseMoveEvent, _, _| ws.note_input()))
+            .on_mouse_move(cx.listener(|ws, e: &gpui::MouseMoveEvent, window, cx| {
+                ws.note_input();
+                ws.resize_right_preview(e, window, cx);
+            }))
+            .on_mouse_up(
+                MouseButton::Left,
+                cx.listener(|ws, _, _, cx| ws.finish_preview_resize(cx)),
+            )
             // The menu bar: Alt and a letter opens a menu, and the letters
             // show while Alt is held.
             .on_key_down(cx.listener(Self::bar_key))
@@ -4882,8 +4909,9 @@ impl Workspace {
     /// An empty search field for Settings. Typing lists the matches; Enter
     /// opens the first; Esc clears it, or closes Settings when it's empty.
     fn new_settings_search(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let field =
-            cx.new(|cx| crate::text_field::TextField::new("", false, "Search settings", cx));
+        let field = cx.new(|cx| {
+            crate::text_field::TextField::new("", false, crate::i18n::tr("Search settings"), cx)
+        });
         let sub = cx.subscribe_in(
             &field,
             window,
@@ -5336,14 +5364,14 @@ impl Workspace {
             density_row,
             MenuItem::Separator,
             MenuItem::new(
-                "Contents",
+                crate::i18n::tr("Contents"),
                 self.on_ws(cx, |ws, _, cx| ws.toggle_sidebar(cx)),
             )
             .icon("sidebar")
             .key("F12")
             .checked(self.sidebar && !self.sidebar_closing),
             MenuItem::new(
-                "Go to page…",
+                crate::i18n::tr("Go to page…"),
                 self.on_ws(cx, |ws, window, cx| {
                     if let Some(r) = ws.active_reader().cloned() {
                         r.update(cx, |r, cx| r.edit_page(window, cx));
@@ -5355,7 +5383,7 @@ impl Workspace {
             .disabled(self.active.is_none()),
             MenuItem::Separator,
             MenuItem::new(
-                "Focus mode",
+                crate::i18n::tr("Focus mode"),
                 self.on_ws(cx, |ws, _, cx| ws.toggle_minimal(cx)),
             )
             .icon("focus")
@@ -5367,7 +5395,7 @@ impl Workspace {
                 let reading = reader.as_ref().and_then(|r| r.read(cx).reading_aloud());
                 MenuItem::new(
                     match reading {
-                        None => "Read aloud",
+                        None => crate::i18n::tr("Read aloud"),
                         Some(false) => "Pause reading",
                         Some(true) => "Carry on reading",
                     },
@@ -5386,14 +5414,14 @@ impl Workspace {
                 .disabled(!can)
             },
             MenuItem::new(
-                "Print…",
+                crate::i18n::tr("Print…"),
                 self.on_ws(cx, |ws, window, cx| ws.open_print(window, cx)),
             )
             .icon("print")
             .key("Ctrl+P")
             .disabled(self.active.is_none()),
             MenuItem::new(
-                "Save as PDF…",
+                crate::i18n::tr("Save as PDF…"),
                 self.on_ws(cx, |ws, _, cx| {
                     if let Some(r) = ws.active_reader().cloned() {
                         ws.save_markdown_pdf(r, cx);
@@ -5407,42 +5435,42 @@ impl Workspace {
                     .is_some_and(|r| r.read(cx).is_markdown()),
             ),
             MenuItem::new(
-                "Page tools…",
+                crate::i18n::tr("Page tools…"),
                 self.on_ws(cx, |ws, window, cx| ws.open_page_tools(window, cx)),
             )
             .icon("pages")
             .disabled(!self.active_reader().is_some_and(|r| r.read(cx).is_pdf())),
             MenuItem::new(
-                "Sign…",
+                crate::i18n::tr("Sign…"),
                 self.on_ws(cx, |ws, window, cx| ws.open_sign(window, cx)),
             )
             .icon("shield")
             .disabled(!self.active_reader().is_some_and(|r| r.read(cx).is_pdf())),
             MenuItem::new(
-                "Password…",
+                crate::i18n::tr("Password…"),
                 self.on_ws(cx, |ws, window, cx| ws.open_password(window, cx)),
             )
             .icon("lock")
             .disabled(!self.active_reader().is_some_and(|r| r.read(cx).is_pdf())),
             MenuItem::new(
-                "Command palette",
+                crate::i18n::tr("Command palette"),
                 self.on_ws(cx, |ws, window, cx| ws.open_palette(window, cx)),
             )
             .icon("search")
             .key("Ctrl+K"),
             MenuItem::new(
-                "Keyboard shortcuts",
+                crate::i18n::tr("Keyboard shortcuts"),
                 self.on_ws(cx, |ws, window, cx| ws.show_shortcuts(window, cx)),
             )
             .icon("keyboard")
             .key("Ctrl+/"),
             MenuItem::new(
-                "Guide",
+                crate::i18n::tr("Guide"),
                 self.on_ws(cx, |_, _, cx| cx.open_url(kitab_os::update::DOCS)),
             )
             .icon("book"),
             MenuItem::new(
-                "Settings…",
+                crate::i18n::tr("Settings…"),
                 self.on_ws(cx, |ws, window, cx| ws.open_settings(window, cx)),
             )
             .icon("settings")
@@ -5490,13 +5518,13 @@ impl Workspace {
                     vec![
                         Tool::new(
                             "arrow-left",
-                            "Back (Alt+Left)",
+                            crate::i18n::tr("Back (Alt+Left)"),
                             go(|r, cx| r.history(true, cx)),
                         )
                         .disabled(!back),
                         Tool::new(
                             "arrow-right",
-                            "Forward (Alt+Right)",
+                            crate::i18n::tr("Forward (Alt+Right)"),
                             go(|r, cx| r.history(false, cx)),
                         )
                         .disabled(!forward),
@@ -5504,12 +5532,12 @@ impl Workspace {
                     vec![
                         Tool::new(
                             "minus",
-                            "Zoom out (Ctrl+-)",
+                            crate::i18n::tr("Zoom out (Ctrl+-)"),
                             go(|r, cx| r.zoom_step(false, cx)),
                         ),
                         Tool::new(
                             "plus",
-                            "Zoom in (Ctrl+=)",
+                            crate::i18n::tr("Zoom in (Ctrl+=)"),
                             go(|r, cx| r.zoom_step(true, cx)),
                         ),
                     ],
@@ -5553,11 +5581,14 @@ impl Workspace {
         } else {
             // The toolbar row stays at the top (DESIGN.md § Menus).
             let mut first = vec![tool_row, MenuItem::Separator];
-            if let Some(t) = target {
+            if let Some(t) = target.clone() {
                 first.extend(self.media_items(&reader, t, cx));
             }
             first
         };
+        if selecting && let Some(t @ crate::reader::MenuTarget::DocumentLink(..)) = target {
+            items.extend(self.media_items(&reader, t, cx));
+        }
         if !md && !selecting {
             items.extend([
                 zoom("Fit width", "Ctrl+2", ZoomMode::FitWidth),
@@ -5582,7 +5613,7 @@ impl Workspace {
                     MenuItem::Separator,
                 ]);
             }
-            items.extend([MenuItem::new("Go to page…", {
+            items.extend([MenuItem::new(crate::i18n::tr("Go to page…"), {
                 let reader = reader.clone();
                 move |window: &mut Window, cx: &mut App| {
                     reader.update(cx, |r, cx| r.edit_page(window, cx))
@@ -5596,9 +5627,9 @@ impl Workspace {
                 {
                     let marked = reader.read(cx).is_bookmarked(page as u32);
                     let label = match (marked, md) {
-                        (true, _) => "Remove bookmark",
-                        (false, true) => "Bookmark this section",
-                        (false, false) => "Bookmark this page",
+                        (true, _) => crate::i18n::tr("Remove bookmark"),
+                        (false, true) => crate::i18n::tr("Bookmark this section"),
+                        (false, false) => crate::i18n::tr("Bookmark this page"),
                     };
                     MenuItem::new(label, {
                         let reader = reader.clone();
@@ -5619,7 +5650,7 @@ impl Workspace {
         if !selecting && reader.read(cx).can_read_aloud() {
             match reader.read(cx).reading_aloud() {
                 None => items.push(
-                    MenuItem::new("Read aloud from here", {
+                    MenuItem::new(crate::i18n::tr("Read aloud from here"), {
                         let reader = reader.clone();
                         move |_, cx: &mut App| reader.update(cx, |r, cx| r.read_aloud_at(at, cx))
                     })
@@ -5645,7 +5676,7 @@ impl Workspace {
                         .key("Ctrl+Shift+U"),
                     );
                     items.push(
-                        MenuItem::new("Stop reading", {
+                        MenuItem::new(crate::i18n::tr("Stop reading"), {
                             let reader = reader.clone();
                             move |_, cx: &mut App| reader.update(cx, |r, cx| r.stop_read_aloud(cx))
                         })
@@ -5657,7 +5688,7 @@ impl Workspace {
         }
         if let Some(preview) = sel_preview {
             items.push(
-                MenuItem::new("Copy", {
+                MenuItem::new(crate::i18n::tr("Copy"), {
                     let reader = reader.clone();
                     move |_, cx: &mut App| reader.update(cx, |r, cx| r.copy_selection(cx))
                 })
@@ -5738,7 +5769,7 @@ impl Workspace {
         }
         if md {
             items.push(
-                MenuItem::new("Print…", {
+                MenuItem::new(crate::i18n::tr("Print…"), {
                     let reader = reader.clone();
                     let _ = reader;
                     // The menu is for the tab in front, which Print prints.
@@ -5748,7 +5779,7 @@ impl Workspace {
                 .key("Ctrl+P"),
             );
             items.push(
-                MenuItem::new("Save as PDF…", {
+                MenuItem::new(crate::i18n::tr("Save as PDF…"), {
                     let reader = reader.clone();
                     self.on_ws(cx, move |ws, _, cx| {
                         ws.save_markdown_pdf(reader.clone(), cx)
@@ -5831,16 +5862,19 @@ impl Workspace {
                 .icon("cut")
                 .key("Ctrl+X")
                 .disabled(!selected),
-            MenuItem::new("Copy", on(|r, w, cx| r.editor_copy(w, cx)))
+            MenuItem::new(crate::i18n::tr("Copy"), on(|r, w, cx| r.editor_copy(w, cx)))
                 .icon("copy")
                 .key("Ctrl+C")
                 .disabled(!selected),
             MenuItem::new("Paste", on(|r, w, cx| r.editor_paste(w, cx)))
                 .icon("paste")
                 .key("Ctrl+V"),
-            MenuItem::new("Select all", on(|r, w, cx| r.select_all(w, cx)))
-                .icon("select-all")
-                .key("Ctrl+A"),
+            MenuItem::new(
+                crate::i18n::tr("Select all"),
+                on(|r, w, cx| r.select_all(w, cx)),
+            )
+            .icon("select-all")
+            .key("Ctrl+A"),
         ];
         if can_fold {
             items.push(MenuItem::Separator);
@@ -6623,7 +6657,7 @@ impl Workspace {
             .disabled((ix + 1).max(pinned_n) >= n),
             MenuItem::Separator,
             MenuItem::new(
-                "Reopen closed tab",
+                crate::i18n::tr("Reopen closed tab"),
                 self.on_ws(cx, |ws, window, cx| ws.reopen_closed(window, cx)),
             )
             .key("Ctrl+Shift+T")
@@ -6866,7 +6900,7 @@ impl Workspace {
             })
             .icon("chevron-right")
             .disabled(page.is_none()),
-            MenuItem::new("Copy title", move |_, cx: &mut App| {
+            MenuItem::new(crate::i18n::tr("Copy title"), move |_, cx: &mut App| {
                 cx.write_to_clipboard(ClipboardItem::new_string(title.clone()))
             })
             .icon("copy"),
@@ -6905,7 +6939,11 @@ impl Workspace {
             let _ = window.drop_image(image);
         }
         t.update(cx, |r, cx| r.release_document(cx));
-        self.remember_closed(t.read(cx).path.clone());
+        let path = t.read(cx).path.clone();
+        self.tools.preview_tabs.retain(|tab| tab != t);
+        if self.tools.preview_artifacts.remove(&path).is_none() {
+            self.remember_closed(path);
+        }
     }
 
     /// Close every tab whose index matches `close`, asking first when any
@@ -7199,7 +7237,7 @@ impl Workspace {
                 title,
                 expanded,
             } => vec![
-                MenuItem::new("Open larger", {
+                MenuItem::new(crate::i18n::tr("Open larger"), {
                     let (reader, src) = (reader.clone(), src.clone());
                     move |window: &mut Window, cx: &mut App| {
                         reader.update(cx, |r, cx| r.open_diagram_at(&src, ix, window, cx))
@@ -7219,7 +7257,7 @@ impl Workspace {
                 )
                 .icon(if expanded { "collapse" } else { "fit-width" }),
                 MenuItem::Separator,
-                MenuItem::new("Copy image", {
+                MenuItem::new(crate::i18n::tr("Copy image"), {
                     let (reader, src) = (reader.clone(), src.clone());
                     move |_, cx: &mut App| reader.update(cx, |r, cx| r.copy_diagram_image(&src, cx))
                 })
@@ -7248,31 +7286,44 @@ impl Workspace {
                 .icon("download"),
                 MenuItem::Separator,
             ],
+            MenuTarget::DocumentLink(path, fragment) => vec![
+                MenuItem::new(
+                    crate::i18n::tr("Open in right pane"),
+                    self.on_ws(cx, move |ws, window, cx| {
+                        ws.preview_link_file(path.clone(), fragment.clone(), window, cx);
+                    }),
+                )
+                .icon("sidebar"),
+                MenuItem::Separator,
+            ],
             MenuTarget::Image(path) => vec![
-                MenuItem::new("Copy image", {
+                MenuItem::new(crate::i18n::tr("Copy image"), {
                     let (reader, path) = (reader.clone(), path.clone());
                     move |_, cx: &mut App| {
                         reader.update(cx, |r, cx| r.copy_image_file(path.clone(), cx))
                     }
                 })
                 .icon("copy"),
-                MenuItem::new("Save image as…", {
+                MenuItem::new(crate::i18n::tr("Save image as…"), {
                     let path = path.clone();
                     move |_: &mut Window, cx: &mut App| {
                         let _ = ws.update(cx, |ws, cx| ws.save_image_copy(path.clone(), cx));
                     }
                 })
                 .icon("download"),
-                MenuItem::new("Open image", {
+                MenuItem::new(crate::i18n::tr("Open image"), {
                     let path = path.clone();
                     move |_, cx: &mut App| cx.open_with_system(&path)
                 })
                 .icon("external"),
                 {
                     let text = path.display().to_string();
-                    MenuItem::new("Copy image path", move |_, cx: &mut App| {
-                        cx.write_to_clipboard(ClipboardItem::new_string(text.clone()))
-                    })
+                    MenuItem::new(
+                        crate::i18n::tr("Copy image path"),
+                        move |_, cx: &mut App| {
+                            cx.write_to_clipboard(ClipboardItem::new_string(text.clone()))
+                        },
+                    )
                     .icon("link")
                 },
                 MenuItem::Separator,
@@ -7283,7 +7334,7 @@ impl Workspace {
 
 fn file_item_copy(path: &Path) -> MenuItem {
     let text = path.display().to_string();
-    MenuItem::new("Copy file path", move |_, cx: &mut App| {
+    MenuItem::new(crate::i18n::tr("Copy file path"), move |_, cx: &mut App| {
         cx.write_to_clipboard(ClipboardItem::new_string(text.clone()))
     })
     .icon("copy")

@@ -396,6 +396,7 @@ pub struct Reader {
     placing: bool,
     /// A page to show once the document is laid out (a library search hit).
     pending_page: Option<u32>,
+    pending_fragment: Option<String>,
     /// The book style the document was opened in.
     opened_style: kitab_core::BookStyle,
     /// The anchor page's scale (×1000) and rotation at the last relayout:
@@ -655,6 +656,7 @@ impl Reader {
             signatures: None,
             placing: false,
             pending_page: None,
+            pending_fragment: None,
             opened_style: kitab_core::BookStyle::DEFAULT,
             layout_sig: None,
             file_annots: None,
@@ -1730,6 +1732,12 @@ impl Reader {
             self.pending_page = Some(page);
             self.restore = None;
         }
+        cx.notify();
+    }
+
+    /// Navigate to a file link's PDF page or Markdown section when ready.
+    pub fn show_fragment(&mut self, fragment: String, cx: &mut Context<Self>) {
+        self.pending_fragment = Some(fragment);
         cx.notify();
     }
 
@@ -3118,6 +3126,19 @@ impl Reader {
                     offset_in_item: px(offset),
                 });
                 self.last_page = page;
+            }
+            if let Some(fragment) = self.pending_fragment.take() {
+                let page = if let Some(md) = &self.md {
+                    md.doc.anchor(&format!("#{fragment}"))
+                } else {
+                    fragment
+                        .strip_prefix("page=")
+                        .and_then(|p| p.parse::<usize>().ok())
+                        .and_then(|p| p.checked_sub(1))
+                };
+                if let Some(page) = page {
+                    self.jump(page, cx);
+                }
             }
             if let Some(page) = self.pending_page.take() {
                 self.jump(page as usize, cx);

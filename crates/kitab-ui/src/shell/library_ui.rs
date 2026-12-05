@@ -35,7 +35,8 @@ pub(super) struct LibraryState {
 
 impl LibraryState {
     pub fn new(cx: &mut Context<Workspace>) -> Self {
-        let search = cx.new(|cx| TextField::new("", false, "Search your library", cx));
+        let search =
+            cx.new(|cx| TextField::new("", false, crate::i18n::tr("Search your library"), cx));
         Self {
             search,
             query: String::new(),
@@ -161,7 +162,8 @@ impl Workspace {
     }
 
     fn clear_search(&mut self, cx: &mut Context<Self>) {
-        self.lib.search = cx.new(|cx| TextField::new("", false, "Search your library", cx));
+        self.lib.search =
+            cx.new(|cx| TextField::new("", false, crate::i18n::tr("Search your library"), cx));
         self.lib.query.clear();
         self.lib.hits = None;
         self.lib._sub = None;
